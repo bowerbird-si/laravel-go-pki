@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-go-pki-conformance",
+    "description": "The PHP oracle for laravel-go-pki's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "spomky-labs/pki-framework": "1.6.4"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
