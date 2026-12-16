@@ -1,0 +1,81 @@
+tagline = "ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and path validation for Go and Laravel for Go."
+lead = "Go port of spomky-labs/pki-framework 1.6.4. Ships a framework-free core module (asn1, pem, cryptotypes, x501, x509) with bounded untrusted-input parsing, RFC 5280 path validation, RFC 5755 attribute certificates, and a Laravel for Go adapter. Verified against 204 PHP-generated fixtures."
+install = "go get github.com/bowerbird-si/laravel-go-pki"
+
+[[feature]]
+title = "Strict ASN.1 DER and RFC 7468 PEM"
+text = "Encodes and decodes X.690 DER structures and PEM bundles with bounded depth, element count, input length, and canonical encoding checks."
+
+[[feature]]
+title = "Standard crypto primitives"
+text = "Delegates RSA, ECDSA, Ed25519, and Ed448 signing and verification to Go's standard library and cloudflare/circl, preserving exact wire TBS bytes."
+
+[[feature]]
+title = "X.509 certificates, extensions, and CSRs"
+text = "Supports all 20 upstream X.509 extensions, PKCS#10 CSRs, and explicit extension allowlisting in TBSCertificateFromCSR to block CA escalation."
+
+[[feature]]
+title = "RFC 5280 path validation"
+text = "Builds and validates certification paths with NameConstraints, policy trees, critical extension checks, and hardened key and hash defaults."
+
+[[feature]]
+title = "RFC 5755 attribute certificates"
+text = "Creates, signs, parses, and validates v2 attribute certificates against holder and Attribute Authority certification paths and target rules."
+
+[[feature]]
+title = "Verified against 204 PHP fixtures"
+text = "All 40 upstream abilities match spomky-labs/pki-framework 1.6.4 fixtures on byte-identical DER, decoded structures, and validation outcomes."
+
+[[example]]
+title = "Validate a certificate chain"
+text = "Build and validate a chain from a trust anchor to a leaf certificate under hardened policy defaults."
+lang = "go"
+code = '''
+res, err := pki.ValidateTarget(
+	leafCert,
+	x509.NewCertificateBundle(rootCert),
+	x509.NewCertificateBundle(interCert),
+	x509.HardenedPathValidationConfig().WithDateTime(now),
+)
+if err != nil {
+	return err
+}
+fmt.Println(res.Certificate().TBSCertificate().Subject().String())
+'''
+
+[[example]]
+title = "Issue safely from an untrusted CSR"
+text = "Verify proof-of-possession and allowlist only safe extensions; forbidden CA extensions fail closed."
+lang = "go"
+code = '''
+ok, err := csr.Verify(nil)
+if err != nil || !ok {
+	return errors.New("CSR signature failed")
+}
+tbs, err := x509.TBSCertificateFromCSR(
+	csr,
+	caCert.TBSCertificate().Subject(),
+	validity,
+	[]string{x509.OIDExtSubjectAltName},
+)
+if err != nil {
+	return err
+}
+issued, err := tbs.
+	WithSerialNumber(big.NewInt(42)).
+	WithIssuerCertificate(caCert).
+	Sign(cryptotypes.ECDSAWithSHA256(), caPriv, nil)
+'''
+
+[[example]]
+title = "Validate client PEM chains in Laravel for Go"
+text = "Register laravelpki.New() and call ValidatePEMChain inside a request handler."
+lang = "go"
+code = '''
+pkg := laravelpki.New(func(cfg *laravelpki.Config) {
+	cfg.TrustAnchorsFile = "certs/root-ca.pem"
+	cfg.HardenedPolicy = true
+})
+// Inside a route handler:
+res, err := laravelpki.From(req.Context()).ValidatePEMChain(chainPEM)
+'''
