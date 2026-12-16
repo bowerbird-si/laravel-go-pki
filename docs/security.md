@@ -10,6 +10,7 @@ Treat all DER blobs, PEM bundles, certificates, CSRs, attribute certificates, di
 
 - **Never derive trust anchors from peer input.** `x509.CertificationPathFromCertificateChain` refuses to validate without an explicit trust anchor in `PathValidationConfig`, and `laravelpki.Service.ValidatePEMChain` anchors paths only in configured trust anchors.
 - **Original signed bytes are preserved.** Decoded `Certificate`, `CertificationRequest`, and `AttributeCertificate` values retain their wire `tbs` and outer DER bytes (`SignedDER`), preventing re-encoding malleability between decode and signature verification.
+- **Strict DER decoding only.** BER indefinite-length encodings (`0x80`) are rejected with `asn1.ErrDecode` across all DER decoders (`asn1.FromDER`, `asn1.FromDERExact`, `asn1.ExplodeDER`, and all X.509 parsers).
 - **Standard cryptographic primitives only.** Cryptographic operations delegate to Go's standard library (`crypto/rsa`, `crypto/ecdsa`, `crypto/ed25519`, `crypto/sha256`, `crypto/sha512`) and `github.com/cloudflare/circl/sign/ed448`.
 
 ## Enforced resource limits
@@ -26,7 +27,7 @@ Every untrusted entry point enforces bounded memory and CPU work:
 | ASN.1 base-128 tag/OID octets | `9` (`asn1.DefaultMaxBase128Octets`) | Returns `asn1.ErrDecode` |
 | StringPrep combining marks | `30` (`x501.MaxCombiningMarks`) | Returns `x501.ErrStringPrep` |
 | ECDSA DER signature length | `173` bytes (`cryptotypes.MaxECSignatureDERLength`) | Returns `cryptotypes.ErrInvalidSignature` |
-| Path builder search | `2048` visited nodes, `128` paths | Returns `x509.ErrPathBuilding` |
+| Path builder search | `10` hops, `1000` visited nodes, `100` paths | Returns `x509.ErrPathBuilding` |
 | NameConstraints comparisons | `65536` (`x509.MaxNameConstraintComparisons`) | Returns `x509.ErrPathValidation` |
 | Policy tree size and steps | `5000` nodes, `262144` steps | Returns `x509.ErrPathValidation` |
 

@@ -27,7 +27,7 @@ if err != nil {
 
 ### Strict DER validation and bounds
 
-Every DER decode enforces X.690 canonical rules and rejects non-minimal length encodings, non-minimal high-tag-number base-128 encodings, non-minimal integers, invalid `BitString` padding, and calendar rollovers in `UTCTime` or `GeneralizedTime`.
+Every DER decode enforces X.690 canonical rules and rejects BER indefinite-length encodings (`0x80`), non-minimal length encodings, non-minimal high-tag-number base-128 encodings, non-minimal integers, invalid `BitString` padding, and calendar rollovers in `UTCTime` or `GeneralizedTime`.
 
 Default bounds (`asn1.DefaultLimits()`):
 

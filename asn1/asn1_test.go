@@ -255,15 +255,33 @@ func TestStringsValidationAndConstructed(t *testing.T) {
 		t.Fatalf("expected ErrInvalidValue for out-of-range UniversalString, got %v", err)
 	}
 
-	// Constructed OCTET STRING (BER indefinite)
-	ber := []byte{0x24, 0x80, 0x04, 0x03, 'A', 'B', 'C', 0x04, 0x03, 'D', 'E', 'F', 0x00, 0x00}
-	u, err := FromDERExact(ber)
+	// Constructed OCTET STRING (definite length)
+	definiteConstructed := []byte{0x24, 0x0a, 0x04, 0x03, 'A', 'B', 'C', 0x04, 0x03, 'D', 'E', 'F'}
+	u, err := FromDERExact(definiteConstructed)
 	if err != nil {
 		t.Fatalf("decode constructed string: %v", err)
 	}
 	str, err := u.AsString()
 	if err != nil || str.String() != "ABCDEF" {
 		t.Fatalf("constructed string = %q, err=%v", str, err)
+	}
+
+	// BER indefinite-length encodings (0x80) must be rejected across all DER decoders.
+	indefSeq := []byte{0x30, 0x80, 0x02, 0x01, 0x01, 0x00, 0x00}
+	indefStr := []byte{0x24, 0x80, 0x04, 0x03, 'A', 'B', 'C', 0x00, 0x00}
+	for _, raw := range [][]byte{indefSeq, indefStr} {
+		if _, _, err := FromDER(raw); !errors.Is(err, ErrDecode) {
+			t.Fatalf("expected ErrDecode from FromDER on indefinite length %x, got %v", raw, err)
+		}
+		if _, err := FromDERExact(raw); !errors.Is(err, ErrDecode) {
+			t.Fatalf("expected ErrDecode from FromDERExact on indefinite length %x, got %v", raw, err)
+		}
+		if _, err := ExplodeDER(raw); !errors.Is(err, ErrDecode) {
+			t.Fatalf("expected ErrDecode from ExplodeDER on indefinite length %x, got %v", raw, err)
+		}
+	}
+	if _, _, err := LengthFromDER([]byte{0x80}, 0); !errors.Is(err, ErrDecode) {
+		t.Fatalf("expected ErrDecode from LengthFromDER(0x80), got %v", err)
 	}
 }
 

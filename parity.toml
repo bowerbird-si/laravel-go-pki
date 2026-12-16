@@ -13,7 +13,7 @@ url = "https://github.com/Spomky-Labs/pki-framework"
 # The fixtures come from their owner, the Rust port of spomky-labs/pki-framework.
 # `scripts/kit parity sync` copies them into `path`; ability ids are shared.
 count = 204
-source = "github.com/bowerbird-si/laravel-rust-pki@b2d3de4e5c800e769ae3c7899bdcbbabba67f4bf:conformance/fixtures"
+source = "github.com/bowerbird-si/laravel-rust-pki@8aa312873c2c830ec7d772643ffbd7a2386c676e:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
@@ -36,11 +36,13 @@ tests = [
 [[ability]]
 id = "asn1.indefinite_length"
 upstream = "ASN1\\Element::withIndefiniteLength() / BER indefinite-length (0x80 + EOC) decoding"
-status = "covered"
+status = "diverged"
+reason = "Rejects BER indefinite-length encodings (0x80) across all DER decoders as a strict-DER security hardening."
 core = false
 tests = [
   "conformance_test.go::TestConformanceASN1/asn1-decode-indefinite-seq",
   "testdata/conformance/asn1.json#asn1-decode-indefinite-seq",
+  "asn1/asn1_test.go::TestStringsValidationAndConstructed",
 ]
 
 [[ability]]

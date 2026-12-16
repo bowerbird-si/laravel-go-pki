@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"os"
@@ -105,6 +106,14 @@ func TestConformanceASN1(t *testing.T) {
 					limits.MaxNestingDepth = d
 				}
 				u, consumed, err := asn1.FromDERAt(raw, 0, limits)
+				if id == "asn1-decode-indefinite-seq" {
+					// Deliberate strict-DER security hardening (parity.toml asn1.indefinite_length):
+					// reject BER indefinite lengths (0x80) across all DER decoders.
+					if !errors.Is(err, asn1.ErrDecode) {
+						t.Fatalf("case %s: expected asn1.ErrDecode for indefinite-length DER, got err=%v", id, err)
+					}
+					return
+				}
 				if !wantOK {
 					if err == nil {
 						t.Fatalf("case %s: expected decode error, succeeded with %T", id, u.Element())

@@ -24,7 +24,7 @@ text = "Creates, signs, parses, and validates v2 attribute certificates against 
 
 [[feature]]
 title = "Verified against 204 PHP fixtures"
-text = "All 40 upstream abilities match spomky-labs/pki-framework 1.6.4 fixtures on byte-identical DER, decoded structures, and validation outcomes."
+text = "39 covered abilities plus 1 strict-DER hardening match spomky-labs/pki-framework 1.6.4 fixtures on byte-identical DER, decoded structures, and validation outcomes."
 
 [[example]]
 title = "Validate a certificate chain"

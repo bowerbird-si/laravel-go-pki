@@ -187,7 +187,7 @@ func LengthFromDER(data []byte, offset int) (Length, int, error) {
 		return Length{length: big.NewInt(int64(val))}, offset, nil
 	}
 	if val == 0 {
-		return Length{length: big.NewInt(0), indefinite: true}, offset, nil
+		return Length{}, offset, fmt.Errorf("%w: indefinite length encoding (0x80) is not allowed in DER", ErrDecode)
 	}
 	if val == 127 {
 		return Length{}, offset, fmt.Errorf("%w: invalid number of length octets", ErrDecode)

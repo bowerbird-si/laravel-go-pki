@@ -84,15 +84,14 @@ Follows [spomky-labs/pki-framework](https://github.com/Spomky-Labs/pki-framework
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 40 | 40 | 0 | 0 | 204 | 2026-12-16 |
+| full | 40 | 39 | 1 | 0 | 204 | 2026-12-16 |
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-pki/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
-No `diverged` abilities: all 40 upstream abilities are covered and match the PHP fixtures.
-
+- **BER indefinite-length encodings (`asn1.indefinite_length`):** rejected (`0x80` returns `asn1.ErrDecode`) across all DER decoders as strict-DER security hardening.
 - **Explicit CSR extension allowlist:** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 9 CA-privilege OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
 - **Hardened validation preset:** `x509.HardenedPathValidationConfig()` (default in `laravelpki`) rejects SHA-1, RSA keys smaller than 2048 bits, and EC keys smaller than 224 bits; `x509.DefaultPathValidationConfig()` matches upstream PHP fixture defaults.
 - **No CRL parser or OCSP client:** matching `spomky-labs/pki-framework` 1.6.4, CRL distribution point extensions are parsed and encoded, while revocation checking remains the application's responsibility.

@@ -55,7 +55,7 @@ Construct v2 attribute certificates with `x509.NewAttributeCertificateInfo`, sig
 
 ## RFC 5280 certification-path validation
 
-Build paths from trust anchors through untrusted intermediates with `x509.BuildCertificationPathToTarget` (bounded at `MaxBuilderVisitedNodes = 2048` and `MaxBuilderPaths = 128`), or call the root helper `pki.ValidateTarget`.
+Build paths from trust anchors through untrusted intermediates with `x509.BuildCertificationPathToTarget` (bounded at `MaxBuilderPathLength = 10`, `MaxBuilderVisitedNodes = 1000`, and `MaxBuilderPaths = 100`), or call the root helper `pki.ValidateTarget`.
 
 Choose between two validation presets:
 
@@ -64,8 +64,8 @@ Choose between two validation presets:
 | `MaxLength` | `3` | `3` |
 | Weak signature hashes (MD2/MD4/MD5) | Rejected | Rejected |
 | SHA-1 signatures | Allowed (PHP parity) | Rejected |
-| Minimum RSA key size | None (PHP parity) | `2048` bits |
-| Minimum EC key size | None (PHP parity) | `224` bits |
+| Minimum RSA key size | `1024` bits | `2048` bits |
+| Minimum EC key size | `160` bits | `224` bits |
 | Legacy v1/v2 intermediate CAs | Rejected (`false`) | Rejected (`false`) |
 
 Use `HardenedPathValidationConfig()` for production verification unless you specifically need upstream compatibility with legacy SHA-1 or smaller RSA test fixtures.

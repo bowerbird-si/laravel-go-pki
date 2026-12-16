@@ -32,8 +32,8 @@ Assets protected:
 ### T2. DER malleability and signed-structure confusion
 - **Risk**: Re-encoding a decoded `TBSCertificate` or accepting non-canonical DER (non-minimal lengths/integers, constructed primitives, non-0xFF booleans, trailing bytes, non-zero bitstring padding, mismatched outer/inner `signatureAlgorithm`) can allow signature confusion or parser differentials.
 - **Mitigations**:
-  - Strict X.690 DER decoding rejects non-minimal lengths, non-minimal integers, non-0xFF boolean true, constructed primitive-only types, non-zero bitstring padding, leading `0x80` in OIDs/tags, and trailing bytes.
-  - `signedDEREnvelope` preserves the exact wire outer DER and TBS DER bytes for `Verify()` and `ToDER()`, rejects indefinite-length signed structures, and requires `signatureValue` unused bits == 0.
+  - Strict X.690 DER decoding rejects BER indefinite-length encodings (`0x80`), non-minimal lengths, non-minimal integers, non-0xFF boolean true, constructed primitive-only types, non-zero bitstring padding, leading `0x80` in OIDs/tags, and trailing bytes.
+  - `signedDEREnvelope` preserves the exact wire outer DER and TBS DER bytes for `Verify()` and `ToDER()` and requires `signatureValue` unused bits == 0.
   - `CertificateFromDER` and `AttributeCertificateFromDER` verify exact byte-for-byte equality between the outer `signatureAlgorithm` and inner TBS `signature` algorithm identifier.
   - `ECSignature` enforces canonical DER round-trip and `MaxECSignatureDERLength = 173`.
 
