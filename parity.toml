@@ -5,37 +5,507 @@ schema = 1
 [upstream]
 package = "spomky-labs/pki-framework"
 version = "1.6.4"
-commit = "7768557b0dfce77f4be5fa45085fedf195b3b589"     # the full commit SHA of that release
+commit = "7768557b0dfce77f4be5fa45085fedf195b3b589"
 license = "MIT"
 url = "https://github.com/Spomky-Labs/pki-framework"
 
-[environment]
-# The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
-
-[environment.packages]
-"spomky-labs/pki-framework" = "1.6.4"
-
-[regenerate]
-setup = "install-php-extensions @composer >/dev/null"
-command = "conformance/generate.sh"
-outputs = ["conformance/fixtures"]
-
 [fixtures]
-count = 0
-source = "self"
+# The fixtures come from their owner, the Rust port of spomky-labs/pki-framework.
+# `scripts/kit parity sync` copies them into `path`; ability ids are shared.
+count = 204
+source = "github.com/bowerbird-si/laravel-rust-pki@b2d3de4e5c800e769ae3c7899bdcbbabba67f4bf:conformance/fixtures"
+path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-16
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of spomky-labs/pki-framework"
-status = "planned"
+id = "asn1.identifier_and_length"
+upstream = "ASN1\\Component\\Identifier & Length (short/long tags, 9-octet base-128 cap, minimal definite length)"
+status = "covered"
 core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-decode-short-tag-and-len",
+  "testdata/conformance/asn1.json#asn1-decode-short-tag-and-len",
+  "testdata/conformance/asn1.json#asn1-decode-long-length-128",
+  "testdata/conformance/asn1.json#asn1-decode-long-tag-31",
+  "testdata/conformance/asn1.json#asn1-decode-err-nonminimal-length",
+]
+
+[[ability]]
+id = "asn1.indefinite_length"
+upstream = "ASN1\\Element::withIndefiniteLength() / BER indefinite-length (0x80 + EOC) decoding"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-decode-indefinite-seq",
+  "testdata/conformance/asn1.json#asn1-decode-indefinite-seq",
+]
+
+[[ability]]
+id = "asn1.primitives"
+upstream = "ASN1\\Type\\Primitive\\{EOC,Boolean,Integer,Enumerated,NullType,OctetString} & Util\\BigInt"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-bool-true",
+  "testdata/conformance/asn1.json#asn1-encode-bool-true",
+  "testdata/conformance/asn1.json#asn1-encode-bool-false",
+  "testdata/conformance/asn1.json#asn1-decode-err-bool-noncanonical",
+  "testdata/conformance/asn1.json#asn1-encode-int-zero",
+]
+
+[[ability]]
+id = "asn1.bit_string_and_flags"
+upstream = "ASN1\\Type\\Primitive\\BitString (unused bits, range, withoutTrailingZeroes) & Util\\Flags"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-bitstring-unused",
+  "testdata/conformance/asn1.json#asn1-encode-bitstring-unused",
+  "testdata/conformance/asn1.json#asn1-decode-bitstring-empty",
+  "testdata/conformance/asn1.json#asn1-decode-err-bitstring-nonzero-unused",
+  "testdata/conformance/asn1.json#asn1-decode-err-bitstring-bad-unused-count",
+]
+
+[[ability]]
+id = "asn1.oids"
+upstream = "ASN1\\Type\\Primitive\\{ObjectIdentifier,RelativeOID} (minimal base-128, 9-octet cap)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-oid-sha256rsa",
+  "testdata/conformance/asn1.json#asn1-encode-oid-sha256rsa",
+  "testdata/conformance/asn1.json#asn1-encode-oid-joint-iso-large",
+  "testdata/conformance/asn1.json#asn1-decode-err-oid-leading-80",
+  "testdata/conformance/asn1.json#asn1-decode-err-oid-empty",
+]
+
+[[ability]]
+id = "asn1.real"
+upstream = "ASN1\\Type\\Primitive\\Real (zero, binary, decimal NR1/NR2/NR3, +INF/-INF, fromFloat, fromString, nr3Val)"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-real-zero",
+  "testdata/conformance/asn1.json#asn1-real-zero",
+  "testdata/conformance/asn1.json#asn1-real-decimal-nr3",
+  "testdata/conformance/asn1.json#asn1-real-float-binary",
+  "testdata/conformance/asn1.json#asn1-real-pos-inf",
+]
+
+[[ability]]
+id = "asn1.strings"
+upstream = "ASN1\\Type\\Primitive\\{UTF8,Printable,IA5,Numeric,Visible,BMP,Universal,T61,Videotex,Graphic,General,Character,ObjectDescriptor} & ConstructedString"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-utf8",
+  "testdata/conformance/asn1.json#asn1-encode-utf8",
+  "testdata/conformance/asn1.json#asn1-encode-printable",
+  "testdata/conformance/asn1.json#asn1-decode-err-printable-bracket",
+  "testdata/conformance/asn1.json#asn1-encode-ia5",
+]
+
+[[ability]]
+id = "asn1.time"
+upstream = "ASN1\\Type\\Primitive\\{UTCTime,GeneralizedTime} (century pivot 50, rollover checks, fractional seconds)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-decode-utctime-2026",
+  "testdata/conformance/asn1.json#asn1-decode-utctime-2026",
+  "testdata/conformance/asn1.json#asn1-decode-utctime-1999",
+  "testdata/conformance/asn1.json#asn1-decode-err-utctime-rollover",
+  "testdata/conformance/asn1.json#asn1-decode-gentime-frac",
+]
+
+[[ability]]
+id = "asn1.structures"
+upstream = "ASN1\\Type\\Constructed\\{Sequence,Set} (sortedSet, sortedSetOf), Structure helpers & DERData"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-seq",
+  "testdata/conformance/asn1.json#asn1-encode-seq",
+  "testdata/conformance/asn1.json#asn1-set-sort-by-tag",
+  "testdata/conformance/asn1.json#asn1-set-of-sort-by-der",
+  "testdata/conformance/asn1.json#asn1-decode-err-eoc-in-definite-seq",
+]
+
+[[ability]]
+id = "asn1.tagged_types"
+upstream = "ASN1\\Type\\Tagged\\{ExplicitlyTaggedType,ImplicitlyTaggedType,ContextSpecificType,ApplicationType,PrivateType} & UnspecifiedType"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-encode-explicit-ctx",
+  "testdata/conformance/asn1.json#asn1-encode-explicit-ctx",
+  "testdata/conformance/asn1.json#asn1-encode-implicit-ctx",
+  "testdata/conformance/asn1.json#asn1-decode-explicit-ctx",
+  "testdata/conformance/asn1.json#asn1-decode-application-tag",
+]
+
+[[ability]]
+id = "asn1.nesting_depth_limits"
+upstream = "ASN1\\Element::setMaxNestingDepth (default 64) and bounded decoding"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceASN1/asn1-nesting-depth-ok",
+  "testdata/conformance/asn1.json#asn1-nesting-depth-ok",
+  "testdata/conformance/asn1.json#asn1-nesting-depth-exceeded",
+]
+
+[[ability]]
+id = "pem.single"
+upstream = "CryptoEncoding\\PEM (fromString, fromFile, strict base64 padding, 64-col LF encoding, TYPE_* constants)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformancePEM/pem-parse-simple",
+  "testdata/conformance/pem.json#pem-parse-simple",
+  "testdata/conformance/pem.json#pem-parse-with-preamble-and-crlf",
+  "testdata/conformance/pem.json#pem-parse-err-mismatched-label",
+  "testdata/conformance/pem.json#pem-parse-err-unpadded-base64",
+]
+
+[[ability]]
+id = "pem.bundle"
+upstream = "CryptoEncoding\\PEMBundle (multi-block parsing, first, last, all, withPEMs, string)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformancePEM/pem-bundle-two-blocks",
+  "testdata/conformance/pem.json#pem-bundle-two-blocks",
+  "testdata/conformance/pem.json#pem-bundle-err-empty",
+]
+
+[[ability]]
+id = "crypto.algorithm_identifiers"
+upstream = "CryptoTypes\\AlgorithmIdentifier\\* (all 37 OIDs: asymmetric, hash/HMAC, signature, cipher & GenericAlgorithmIdentifier)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/algo-rsa-encryption",
+  "testdata/conformance/crypto_types.json#algo-rsa-encryption",
+  "testdata/conformance/crypto_types.json#algo-ec-p256",
+  "testdata/conformance/crypto_types.json#algo-ed25519",
+  "testdata/conformance/crypto_types.json#algo-ed448",
+]
+
+[[ability]]
+id = "crypto.keys_rsa"
+upstream = "CryptoTypes\\Asymmetric\\RSA\\{RSAPublicKey,RSAPrivateKey,RSASSAPSSPrivateKey}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/spki-rsa-2048",
+  "testdata/conformance/crypto_types.json#spki-rsa-2048",
+  "testdata/conformance/crypto_types.json#pkcs8-rsa-2048",
+]
+
+[[ability]]
+id = "crypto.keys_ec"
+upstream = "CryptoTypes\\Asymmetric\\EC\\{ECPublicKey,ECPrivateKey,ECConversion}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/spki-ec-p256",
+  "testdata/conformance/crypto_types.json#spki-ec-p256",
+  "testdata/conformance/crypto_types.json#pkcs8-ec-p256",
+  "testdata/conformance/crypto_types.json#spki-ec-p384",
+  "testdata/conformance/crypto_types.json#spki-ec-p521",
+]
+
+[[ability]]
+id = "crypto.keys_rfc8410"
+upstream = "CryptoTypes\\Asymmetric\\RFC8410\\{Ed25519,Ed448,X25519,X448}{PrivateKey,PublicKey}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/spki-ed25519",
+  "testdata/conformance/crypto_types.json#spki-ed25519",
+  "testdata/conformance/crypto_types.json#pkcs8-ed25519",
+  "testdata/conformance/crypto_types.json#spki-ed448",
+  "testdata/conformance/crypto_types.json#pkcs8-ed448",
+]
+
+[[ability]]
+id = "crypto.key_envelopes"
+upstream = "CryptoTypes\\Asymmetric\\{PublicKeyInfo,PrivateKeyInfo,OneAsymmetricKey,OneAsymmetricKeyAttributes}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/envelope-spki-kid-root",
+  "testdata/conformance/crypto_types.json#envelope-spki-kid-root",
+]
+
+[[ability]]
+id = "crypto.signatures"
+upstream = "CryptoTypes\\Signature\\{Signature,RSASignature,ECSignature,Ed25519Signature,Ed448Signature,GenericSignature}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoTypes/sig-ecdsa-canonical",
+  "testdata/conformance/crypto_types.json#sig-ecdsa-canonical",
+  "testdata/conformance/crypto_types.json#sig-ecdsa-err-trailing-bytes",
+  "testdata/conformance/crypto_types.json#sig-ed25519-valid-len",
+  "testdata/conformance/crypto_types.json#sig-ed25519-err-short",
+]
+
+[[ability]]
+id = "crypto.sign_verify"
+upstream = "CryptoBridge\\Crypto::{sign,verify} & OpenSSLCrypto::supportsSignatureAlgorithm"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceCryptoBridge/sign-rsa-sha256",
+  "testdata/conformance/crypto_bridge.json#sign-rsa-sha256",
+  "testdata/conformance/crypto_bridge.json#sign-rsa-sha384",
+  "testdata/conformance/crypto_bridge.json#sign-rsa-sha512",
+  "testdata/conformance/crypto_bridge.json#sign-ed25519",
+]
+
+[[ability]]
+id = "crypto.cipher"
+upstream = "CryptoBridge\\Crypto::{encrypt,decrypt} (AES-128/192/256-CBC, DES-CBC, DES-EDE3-CBC, RC2-CBC)"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceCryptoBridge/cipher-aes128-cbc",
+  "testdata/conformance/crypto_bridge.json#cipher-aes128-cbc",
+  "testdata/conformance/crypto_bridge.json#cipher-aes192-cbc",
+  "testdata/conformance/crypto_bridge.json#cipher-aes256-cbc",
+  "testdata/conformance/crypto_bridge.json#cipher-des-ede3-cbc",
+]
+
+[[ability]]
+id = "x501.attributes"
+upstream = "X501\\ASN1\\{AttributeType,AttributeValue (13 concrete + Unknown),Attribute,SequenceOfAttributes,SetOfAttributes}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX501/dn-parse-standard",
+  "testdata/conformance/x501.json#dn-parse-standard",
+]
+
+[[ability]]
+id = "x501.dn_parser"
+upstream = "X501\\DN\\DNParser::{parseString,escapeString} (RFC 2253 escaping, multi-valued RDNs, oid., #hex, quotes)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX501/dn-parse-multivalued-rdn",
+  "testdata/conformance/x501.json#dn-parse-multivalued-rdn",
+  "testdata/conformance/x501.json#dn-parse-escaped-and-quoted",
+  "testdata/conformance/x501.json#dn-parse-oid-and-hex",
+  "testdata/conformance/x501.json#dn-parse-semicolon-sep",
+]
+
+[[ability]]
+id = "x501.name_and_rdn"
+upstream = "X501\\ASN1\\{AttributeTypeAndValue,RDN,Name} (fromString, toString, ASN.1, firstValueOf, equals)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX501/name-equals-case-and-space",
+  "testdata/conformance/x501.json#name-equals-case-and-space",
+  "testdata/conformance/x501.json#name-equals-multivalued-order",
+  "testdata/conformance/x501.json#name-not-equals-different-oid",
+]
+
+[[ability]]
+id = "x501.stringprep_and_matching"
+upstream = "X501\\StringPrep\\StringPreparer (RFC 4518 + stream-safe combining guard) & MatchingRule\\{Binary,CaseExact,CaseIgnore}Match"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX501/stringprep-utf8-case-fold-spaces",
+  "testdata/conformance/x501.json#stringprep-utf8-case-fold-spaces",
+  "testdata/conformance/x501.json#stringprep-utf8-case-exact",
+  "testdata/conformance/x501.json#stringprep-all-spaces",
+  "testdata/conformance/x501.json#stringprep-err-prohibited-private-use",
+]
+
+[[ability]]
+id = "x509.general_names"
+upstream = "X509\\GeneralName\\{GeneralNames,GeneralName} (all 9 choices, control-char & DNS 255B guards, IPv4/IPv6 masks)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/gn-other-name",
+  "testdata/conformance/x509_cert_ext.json#gn-other-name",
+  "testdata/conformance/x509_cert_ext.json#gn-rfc822",
+  "testdata/conformance/x509_cert_ext.json#gn-dns",
+  "testdata/conformance/x509_cert_ext.json#gn-x400",
+]
+
+[[ability]]
+id = "x509.certificate"
+upstream = "X509\\Certificate\\{Certificate,TBSCertificate,Validity,Time,UniqueIdentifier} & Feature\\SignedDER"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/cert-decode-root-rsa",
+  "testdata/conformance/x509_cert_ext.json#cert-decode-root-rsa",
+  "testdata/conformance/x509_cert_ext.json#cert-decode-leaf-rsa",
+  "testdata/conformance/x509_cert_ext.json#cert-decode-ec-p256",
+  "testdata/conformance/x509_cert_ext.json#cert-decode-ed25519",
+]
+
+[[ability]]
+id = "x509.certificate_collections"
+upstream = "X509\\Certificate\\{CertificateBundle,CertificateChain}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/cert-bundle-contains-and-ski",
+  "testdata/conformance/x509_cert_ext.json#cert-bundle-contains-and-ski",
+]
+
+[[ability]]
+id = "x509.extensions_core"
+upstream = "X509\\Certificate\\Extensions & {BasicConstraints,KeyUsage,ExtendedKeyUsage,SKI,AKI,SAN,IAN,UnknownExtension}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/ext-basic-constraints",
+  "testdata/conformance/x509_cert_ext.json#ext-basic-constraints",
+  "testdata/conformance/x509_cert_ext.json#ext-key-usage",
+  "testdata/conformance/x509_cert_ext.json#ext-eku",
+  "testdata/conformance/x509_cert_ext.json#ext-ski",
+]
+
+[[ability]]
+id = "x509.extensions_policies_and_constraints"
+upstream = "X509\\Certificate\\Extension\\{CertificatePolicies,PolicyMappings,PolicyConstraints,InhibitAnyPolicy,NameConstraints}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/ext-cert-policies",
+  "testdata/conformance/x509_cert_ext.json#ext-cert-policies",
+  "testdata/conformance/x509_cert_ext.json#ext-policy-mappings",
+  "testdata/conformance/x509_cert_ext.json#ext-policy-constraints",
+  "testdata/conformance/x509_cert_ext.json#ext-inhibit-any-policy",
+]
+
+[[ability]]
+id = "x509.extensions_distribution_access_and_ac"
+upstream = "X509\\Certificate\\Extension\\{CRLDistributionPoints,FreshestCRL,AIA,SIA,SubjectDirectoryAttributes,AAControls,NoRevocationAvailable,TargetInformation}"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceX509CertExt/ext-crl-dp",
+  "testdata/conformance/x509_cert_ext.json#ext-crl-dp",
+  "testdata/conformance/x509_cert_ext.json#ext-freshest-crl",
+  "testdata/conformance/x509_cert_ext.json#ext-aia",
+  "testdata/conformance/x509_cert_ext.json#ext-sia",
+]
+
+[[ability]]
+id = "x509.csr"
+upstream = "X509\\CertificationRequest\\{CertificationRequest,CertificationRequestInfo,Attributes,ExtensionRequestValue}"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CSRAndAC/csr-decode-verify-rsa",
+  "testdata/conformance/x509_csr_ac.json#csr-decode-verify-rsa",
+  "testdata/conformance/x509_csr_ac.json#csr-sign-ed25519",
+]
+
+[[ability]]
+id = "x509.tbs_from_csr"
+upstream = "X509\\Certificate\\TBSCertificate::fromCSR (9 forbidden extensions, explicit allowlist, unknown critical drop, auto SKI)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509CSRAndAC/tbs-from-csr-allow-san",
+  "testdata/conformance/x509_csr_ac.json#tbs-from-csr-allow-san",
+  "testdata/conformance/x509_csr_ac.json#tbs-from-csr-err-forbidden-bc",
+  "testdata/conformance/x509_csr_ac.json#tbs-from-csr-drop-unknown-critical",
+]
+
+[[ability]]
+id = "x509.attribute_certificate"
+upstream = "X509\\AttributeCertificate\\{AttributeCertificate,AttributeCertificateInfo,Holder,IssuerSerial,ObjectDigestInfo,AttCertIssuer,V2Form,AttCertValidityPeriod,Attributes}"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceX509CSRAndAC/ac-decode-verify",
+  "testdata/conformance/x509_csr_ac.json#ac-decode-verify",
+]
+
+[[ability]]
+id = "x509.ac_validation"
+upstream = "X509\\AttributeCertificate\\Validation\\{ACValidationConfig,ACValidator}"
+status = "covered"
+core = false
+tests = [
+  "conformance_test.go::TestConformanceX509CSRAndAC/ac-validate-ok",
+  "testdata/conformance/x509_csr_ac.json#ac-validate-ok",
+  "testdata/conformance/x509_csr_ac.json#ac-validate-err-target-mismatch",
+  "testdata/conformance/x509_csr_ac.json#ac-validate-err-expired",
+  "testdata/conformance/x509_csr_ac.json#ac-validate-err-issuer-is-ca",
+]
+
+[[ability]]
+id = "x509.path_building"
+upstream = "X509\\CertificationPath\\{CertificationPath,PathBuilding\\CertificationPathBuilder} (trust-anchor safety, bounded DFS)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509Path/path-build-3-cert-chain",
+  "testdata/conformance/x509_path.json#path-build-3-cert-chain",
+  "testdata/conformance/x509_path.json#path-build-err-no-anchor",
+  "testdata/conformance/x509_path.json#path-validate-err-peer-chain-no-anchor",
+]
+
+[[ability]]
+id = "x509.path_validation_core"
+upstream = "X509\\CertificationPath\\PathValidation\\{PathValidator,PathValidationConfig,PathValidationResult} (RFC 5280 §6.1)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509Path/path-validate-rsa-3-cert-ok",
+  "testdata/conformance/x509_path.json#path-validate-rsa-3-cert-ok",
+  "testdata/conformance/x509_path.json#path-validate-ec-p256-ok",
+  "testdata/conformance/x509_path.json#path-validate-ed25519-ok",
+  "testdata/conformance/x509_path.json#path-validate-err-expired",
+]
+
+[[ability]]
+id = "x509.signature_policy"
+upstream = "X509\\CertificationPath\\PathValidation\\SignaturePolicy (default/hardened algorithms, RSA min bits & e>=3, 68 EC curves)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509Path/sig-policy-default-allows-1024-sha1",
+  "testdata/conformance/x509_path.json#sig-policy-default-allows-1024-sha1",
+  "testdata/conformance/x509_path.json#sig-policy-hardened-rejects-1024-sha1",
+  "testdata/conformance/x509_path.json#sig-policy-min-rsa-2048-rejects-1024",
+]
+
+[[ability]]
+id = "x509.name_constraints_validation"
+upstream = "X509\\CertificationPath\\PathValidation\\NameConstraintsMatcher (DNS wildcards, RFC822, strict RFC 3986 URI, DirectoryName, IP)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509Path/nc-permitted-dns-and-ipv4-ok",
+  "testdata/conformance/x509_path.json#nc-permitted-dns-and-ipv4-ok",
+  "testdata/conformance/x509_path.json#nc-err-wildcard-intersects-excluded",
+  "testdata/conformance/x509_path.json#nc-err-outside-permitted",
+]
+
+[[ability]]
+id = "x509.policy_tree_validation"
+upstream = "X509\\CertificationPath\\Policy\\{PolicyTree,PolicyNode} (RFC 5280 policy processing, mapping, intersection, DoS caps)"
+status = "covered"
+core = true
+tests = [
+  "conformance_test.go::TestConformanceX509Path/policy-tree-mapped-ok",
+  "testdata/conformance/x509_path.json#policy-tree-mapped-ok",
+  "testdata/conformance/x509_path.json#policy-tree-err-inhibit-mapping",
+]

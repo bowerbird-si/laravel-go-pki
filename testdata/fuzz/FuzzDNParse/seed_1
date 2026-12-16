@@ -1,0 +1,2 @@
+go test fuzz v1
+string("CN=leaf.example.test,O=Example Org,C=BE")

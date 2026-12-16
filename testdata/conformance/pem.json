@@ -1,0 +1,111 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.6.4"
+        }
+    },
+    "group": "pem",
+    "cases": [
+        {
+            "id": "pem-parse-simple",
+            "ability": "pem.single",
+            "op": "pem_parse",
+            "pem": "-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----",
+            "out": {
+                "ok": true,
+                "type": "CERTIFICATE",
+                "data_hex": "01020304",
+                "reencoded": "-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----"
+            }
+        },
+        {
+            "id": "pem-parse-with-preamble-and-crlf",
+            "ability": "pem.single",
+            "op": "pem_parse",
+            "pem": "Subject: Example\r\n-----BEGIN PUBLIC KEY-----\r\nAQID\r\nBAUG\r\n-----END PUBLIC KEY-----\r\nTrailing text",
+            "out": {
+                "ok": true,
+                "type": "PUBLIC KEY",
+                "data_hex": "010203040506",
+                "reencoded": "-----BEGIN PUBLIC KEY-----\nAQIDBAUG\n-----END PUBLIC KEY-----"
+            }
+        },
+        {
+            "id": "pem-parse-err-mismatched-label",
+            "ability": "pem.single",
+            "op": "pem_parse",
+            "pem": "-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "Not a PEM formatted string."
+                }
+            }
+        },
+        {
+            "id": "pem-parse-err-unpadded-base64",
+            "ability": "pem.single",
+            "op": "pem_parse",
+            "pem": "-----BEGIN CERTIFICATE-----\nAQIDBA\n-----END CERTIFICATE-----",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "Failed to decode PEM data."
+                }
+            }
+        },
+        {
+            "id": "pem-parse-err-invalid-chars",
+            "ability": "pem.single",
+            "op": "pem_parse",
+            "pem": "-----BEGIN CERTIFICATE-----\n@@@@\n-----END CERTIFICATE-----",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "Not a PEM formatted string."
+                }
+            }
+        },
+        {
+            "id": "pem-bundle-two-blocks",
+            "ability": "pem.bundle",
+            "op": "pem_bundle_parse",
+            "pem": "-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----\n\n-----BEGIN CERTIFICATE-----\nBQYHCA==\n-----END CERTIFICATE-----",
+            "out": {
+                "ok": true,
+                "count": 2,
+                "items": [
+                    {
+                        "type": "CERTIFICATE",
+                        "data_hex": "01020304"
+                    },
+                    {
+                        "type": "CERTIFICATE",
+                        "data_hex": "05060708"
+                    }
+                ],
+                "reencoded": "-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nBQYHCA==\n-----END CERTIFICATE-----"
+            }
+        },
+        {
+            "id": "pem-bundle-err-empty",
+            "ability": "pem.bundle",
+            "op": "pem_bundle_parse",
+            "pem": "no pem blocks here",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "No PEM blocks."
+                }
+            }
+        }
+    ]
+}

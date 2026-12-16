@@ -1,0 +1,2 @@
+go test fuzz v1
+string("2.5.4.3=#0c0474657374")

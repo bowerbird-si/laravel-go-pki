@@ -1,0 +1,191 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.6.4"
+        }
+    },
+    "group": "crypto_bridge",
+    "cases": [
+        {
+            "id": "sign-rsa-sha256",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_sign",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDXQthLRjJd6k6Q\np/XZOI1oTVmvXgfHynJEjRMvG/ceaBWt++nAF8/IVbhu/mi0BoMONxlPLKONCFKy\n1Y8/PZaSdC0Gp7yiEr2mCGA/IZwRtoCjsEUTFNKqpoehnk5Cdd/eicGN0kcXDJBi\nsKGJkAlArS6cnAP4Hy36eACMSGBWgRfMcDc87Pe7eXvBdHb5uGlmTVFNY7j4JQC7\nQU60selZM/xR6GCtsTSSXOeSmhOowslhI/w8usLWZsmHwyxDA7Gc1fcTaQA6V0zs\nmsib5Y7X3fQDSekTsrSE7H8kAvq3qskzQNcP7f3NNZIEFIBCrSRAz/0diwZSxG0o\nTAdSLmI/AgMBAAECggEAHLWY7LaDXSyKJ0I0yIXXBkQwDp2MjW7zZ9p7kTA6Td81\nP6vLdIfjJHrvoDi6H4MxfiHcdEd7K1d4Kssk0cXAYUQGr/k1xVVD30hasyYjueZh\n/cgyo5AxZfp+jbr0ARUriHNNp0FA+Kf/px9GTCHeZLaJnZremfxpQMXkfNE3rWby\nLt9y417yUgI3u5UPGop8FCyKWj4e9ZfpFABSB3es9ejfhqooOnvytXu7d3JQe9X6\nS1f/j8YHFhPRfJK+8MlzFckUf4lTfTSmV9iGMxZxwe2pqhrOtW0tEh0YwNuvD2GO\nMpgkB3RvsIjQ9sKBZN3yma5sD/1NIq2u5zR43aGwMQKBgQD5XmYdM5Vv+nGHbep5\nRBmL8YRxXBvCCAWB0yG4TkEmuCdCsud5Z6FvLxS2UO4tyneueK6CQjAm8uy0/DLQ\nqeXJxTDPbH0F+YPORQoUTEDu5L+W7cLmXyXC0NQ988i5gbilYq7hIoCByg7ekjjG\n6D1GtKpZZoAWV8AUzj5RUczxbQKBgQDc/EFOu0iQLj3QRLcnNopiU/uqOWUPw2xK\nK7MVOZ5NCeMw751L98dB0k+klEVo/28vQQm1L9u7a1k2QSAjksdzOAnDDsOWjzyi\nPDUqw8MtV9Q8o63rt4CW5CluaTW/KJyDVFukSIU7qqV5zFD9fxYVNMx0QXpvRLi8\nGf0msz0C2wKBgHlu2LcbqYfQI3zZr7bBzNbzE5XITtQb5+Kil+cSZHOgda3rRQE/\nz8M+4A0wN+wgjktuBTz1UlGFNnOj5HLsaTPqTKyVngRMzzyhLhlYUL6Esi+jNKfO\naasG2nQYxQRhATO4bITBsmaBqOAFwJRL/5rw24uReIpozObU0E/1T6G5AoGALn+t\nxkFGLYBtZUtwNoIVcEc3p0PYbg6y1JCJaCftlUxFT+C7emayuLjmJT1Ftag53vmS\nb1uYosEdznq5poKWETpzY2XR5fZRzdlZXpw+j2XxtKjESdsc5aMwzJi6xHRpKoEv\nn0vbLQjlNNG3IQACx4eKldPJTWxqaroVOHVymw0CgYAJCEMMTYyYQbHNA8PXa1Ji\n85+1rBnsm+IfDn4XIdvPqNSCeU0gwajwBvDZnneiLq6faZttvcBO9dGjfLYmW5EP\n8o4xbeiKE2ldNcz8jpBIZGN2xfRJUo/DGV+mmsaKe9e3cipcgKh0VA1O7+kVPCNE\nz/17J/bHWMCQhbzjB+zZXA==\n-----END PRIVATE KEY-----",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10LYS0YyXepOkKf12TiN\naE1Zr14Hx8pyRI0TLxv3HmgVrfvpwBfPyFW4bv5otAaDDjcZTyyjjQhSstWPPz2W\nknQtBqe8ohK9pghgPyGcEbaAo7BFExTSqqaHoZ5OQnXf3onBjdJHFwyQYrChiZAJ\nQK0unJwD+B8t+ngAjEhgVoEXzHA3POz3u3l7wXR2+bhpZk1RTWO4+CUAu0FOtLHp\nWTP8UehgrbE0klznkpoTqMLJYSP8PLrC1mbJh8MsQwOxnNX3E2kAOldM7JrIm+WO\n1930A0npE7K0hOx/JAL6t6rJM0DXD+39zTWSBBSAQq0kQM/9HYsGUsRtKEwHUi5i\nPwIDAQAB\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.113549.1.1.11",
+            "out": {
+                "ok": true,
+                "sig_hex": "61c620b10b72d7ff551760408a49a65d80c25ccf7d6371f2baf5af6ca6e3f27de8c30d2f5018a58bcab2bee6049d5e56dc1d97169acab266191ab4921f6a3aae2e748002863203ba29bd9df75a4c03c41cf6a4272c4d02b8901ed4716f2bf184fd694dfaca2b5f78a521223f3c1cedbf60dcd73f980db17ef7087f480e83e7ea4e0ea0a2b8d66e050ad18051f8e8eaffad2c67a2a92b5640d4117451e1e55b702462e0cc35704ffb27c678d803ac4299a7f83b13933a23eabaf44ac33e094f5b5208b299f75643412457c016e6f4d3abfbc6b00d27a53223cb2dba6fcfa6c67050c3db10684ec56a90aa7624b603f477fd851bf4316fbef32eac62f417602ce1",
+                "verified": true
+            }
+        },
+        {
+            "id": "sign-rsa-sha384",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_sign",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDXQthLRjJd6k6Q\np/XZOI1oTVmvXgfHynJEjRMvG/ceaBWt++nAF8/IVbhu/mi0BoMONxlPLKONCFKy\n1Y8/PZaSdC0Gp7yiEr2mCGA/IZwRtoCjsEUTFNKqpoehnk5Cdd/eicGN0kcXDJBi\nsKGJkAlArS6cnAP4Hy36eACMSGBWgRfMcDc87Pe7eXvBdHb5uGlmTVFNY7j4JQC7\nQU60selZM/xR6GCtsTSSXOeSmhOowslhI/w8usLWZsmHwyxDA7Gc1fcTaQA6V0zs\nmsib5Y7X3fQDSekTsrSE7H8kAvq3qskzQNcP7f3NNZIEFIBCrSRAz/0diwZSxG0o\nTAdSLmI/AgMBAAECggEAHLWY7LaDXSyKJ0I0yIXXBkQwDp2MjW7zZ9p7kTA6Td81\nP6vLdIfjJHrvoDi6H4MxfiHcdEd7K1d4Kssk0cXAYUQGr/k1xVVD30hasyYjueZh\n/cgyo5AxZfp+jbr0ARUriHNNp0FA+Kf/px9GTCHeZLaJnZremfxpQMXkfNE3rWby\nLt9y417yUgI3u5UPGop8FCyKWj4e9ZfpFABSB3es9ejfhqooOnvytXu7d3JQe9X6\nS1f/j8YHFhPRfJK+8MlzFckUf4lTfTSmV9iGMxZxwe2pqhrOtW0tEh0YwNuvD2GO\nMpgkB3RvsIjQ9sKBZN3yma5sD/1NIq2u5zR43aGwMQKBgQD5XmYdM5Vv+nGHbep5\nRBmL8YRxXBvCCAWB0yG4TkEmuCdCsud5Z6FvLxS2UO4tyneueK6CQjAm8uy0/DLQ\nqeXJxTDPbH0F+YPORQoUTEDu5L+W7cLmXyXC0NQ988i5gbilYq7hIoCByg7ekjjG\n6D1GtKpZZoAWV8AUzj5RUczxbQKBgQDc/EFOu0iQLj3QRLcnNopiU/uqOWUPw2xK\nK7MVOZ5NCeMw751L98dB0k+klEVo/28vQQm1L9u7a1k2QSAjksdzOAnDDsOWjzyi\nPDUqw8MtV9Q8o63rt4CW5CluaTW/KJyDVFukSIU7qqV5zFD9fxYVNMx0QXpvRLi8\nGf0msz0C2wKBgHlu2LcbqYfQI3zZr7bBzNbzE5XITtQb5+Kil+cSZHOgda3rRQE/\nz8M+4A0wN+wgjktuBTz1UlGFNnOj5HLsaTPqTKyVngRMzzyhLhlYUL6Esi+jNKfO\naasG2nQYxQRhATO4bITBsmaBqOAFwJRL/5rw24uReIpozObU0E/1T6G5AoGALn+t\nxkFGLYBtZUtwNoIVcEc3p0PYbg6y1JCJaCftlUxFT+C7emayuLjmJT1Ftag53vmS\nb1uYosEdznq5poKWETpzY2XR5fZRzdlZXpw+j2XxtKjESdsc5aMwzJi6xHRpKoEv\nn0vbLQjlNNG3IQACx4eKldPJTWxqaroVOHVymw0CgYAJCEMMTYyYQbHNA8PXa1Ji\n85+1rBnsm+IfDn4XIdvPqNSCeU0gwajwBvDZnneiLq6faZttvcBO9dGjfLYmW5EP\n8o4xbeiKE2ldNcz8jpBIZGN2xfRJUo/DGV+mmsaKe9e3cipcgKh0VA1O7+kVPCNE\nz/17J/bHWMCQhbzjB+zZXA==\n-----END PRIVATE KEY-----",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10LYS0YyXepOkKf12TiN\naE1Zr14Hx8pyRI0TLxv3HmgVrfvpwBfPyFW4bv5otAaDDjcZTyyjjQhSstWPPz2W\nknQtBqe8ohK9pghgPyGcEbaAo7BFExTSqqaHoZ5OQnXf3onBjdJHFwyQYrChiZAJ\nQK0unJwD+B8t+ngAjEhgVoEXzHA3POz3u3l7wXR2+bhpZk1RTWO4+CUAu0FOtLHp\nWTP8UehgrbE0klznkpoTqMLJYSP8PLrC1mbJh8MsQwOxnNX3E2kAOldM7JrIm+WO\n1930A0npE7K0hOx/JAL6t6rJM0DXD+39zTWSBBSAQq0kQM/9HYsGUsRtKEwHUi5i\nPwIDAQAB\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.113549.1.1.12",
+            "out": {
+                "ok": true,
+                "sig_hex": "3110141db79cdfaeade81a27d66ba9f71b8a2c253b23bd6c2f8cfc88e8ab5a663cf49143bcf917758e7f5ca7df07107c6c6634351b4bfe5cd3f285f71a3539f6013e593023bb3755c874d44e1949746fc89ed2c9468ae6a28be2310c7786cbbf334592aa4a9cbe91d473c4b0dd39c9e35e508907a3528b0a73b51d37f720f551f22ed0beab20d96c69f9bffb80317ee18a50e58cc9d153be212e2d6218770cc814a6beb914a4f402a532045c76c7e4fed6340c43eb8f75ea4aa5e2c0a08a70a61e8c1207ad277f08f71761c3170aec36b1b97c2e19f3a5a49159de7562929b9d6991299f2ca85f66bbeb07ed134d3ad3bc751e25b2bfbe9838bed15c158c4240",
+                "verified": true
+            }
+        },
+        {
+            "id": "sign-rsa-sha512",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_sign",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDXQthLRjJd6k6Q\np/XZOI1oTVmvXgfHynJEjRMvG/ceaBWt++nAF8/IVbhu/mi0BoMONxlPLKONCFKy\n1Y8/PZaSdC0Gp7yiEr2mCGA/IZwRtoCjsEUTFNKqpoehnk5Cdd/eicGN0kcXDJBi\nsKGJkAlArS6cnAP4Hy36eACMSGBWgRfMcDc87Pe7eXvBdHb5uGlmTVFNY7j4JQC7\nQU60selZM/xR6GCtsTSSXOeSmhOowslhI/w8usLWZsmHwyxDA7Gc1fcTaQA6V0zs\nmsib5Y7X3fQDSekTsrSE7H8kAvq3qskzQNcP7f3NNZIEFIBCrSRAz/0diwZSxG0o\nTAdSLmI/AgMBAAECggEAHLWY7LaDXSyKJ0I0yIXXBkQwDp2MjW7zZ9p7kTA6Td81\nP6vLdIfjJHrvoDi6H4MxfiHcdEd7K1d4Kssk0cXAYUQGr/k1xVVD30hasyYjueZh\n/cgyo5AxZfp+jbr0ARUriHNNp0FA+Kf/px9GTCHeZLaJnZremfxpQMXkfNE3rWby\nLt9y417yUgI3u5UPGop8FCyKWj4e9ZfpFABSB3es9ejfhqooOnvytXu7d3JQe9X6\nS1f/j8YHFhPRfJK+8MlzFckUf4lTfTSmV9iGMxZxwe2pqhrOtW0tEh0YwNuvD2GO\nMpgkB3RvsIjQ9sKBZN3yma5sD/1NIq2u5zR43aGwMQKBgQD5XmYdM5Vv+nGHbep5\nRBmL8YRxXBvCCAWB0yG4TkEmuCdCsud5Z6FvLxS2UO4tyneueK6CQjAm8uy0/DLQ\nqeXJxTDPbH0F+YPORQoUTEDu5L+W7cLmXyXC0NQ988i5gbilYq7hIoCByg7ekjjG\n6D1GtKpZZoAWV8AUzj5RUczxbQKBgQDc/EFOu0iQLj3QRLcnNopiU/uqOWUPw2xK\nK7MVOZ5NCeMw751L98dB0k+klEVo/28vQQm1L9u7a1k2QSAjksdzOAnDDsOWjzyi\nPDUqw8MtV9Q8o63rt4CW5CluaTW/KJyDVFukSIU7qqV5zFD9fxYVNMx0QXpvRLi8\nGf0msz0C2wKBgHlu2LcbqYfQI3zZr7bBzNbzE5XITtQb5+Kil+cSZHOgda3rRQE/\nz8M+4A0wN+wgjktuBTz1UlGFNnOj5HLsaTPqTKyVngRMzzyhLhlYUL6Esi+jNKfO\naasG2nQYxQRhATO4bITBsmaBqOAFwJRL/5rw24uReIpozObU0E/1T6G5AoGALn+t\nxkFGLYBtZUtwNoIVcEc3p0PYbg6y1JCJaCftlUxFT+C7emayuLjmJT1Ftag53vmS\nb1uYosEdznq5poKWETpzY2XR5fZRzdlZXpw+j2XxtKjESdsc5aMwzJi6xHRpKoEv\nn0vbLQjlNNG3IQACx4eKldPJTWxqaroVOHVymw0CgYAJCEMMTYyYQbHNA8PXa1Ji\n85+1rBnsm+IfDn4XIdvPqNSCeU0gwajwBvDZnneiLq6faZttvcBO9dGjfLYmW5EP\n8o4xbeiKE2ldNcz8jpBIZGN2xfRJUo/DGV+mmsaKe9e3cipcgKh0VA1O7+kVPCNE\nz/17J/bHWMCQhbzjB+zZXA==\n-----END PRIVATE KEY-----",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10LYS0YyXepOkKf12TiN\naE1Zr14Hx8pyRI0TLxv3HmgVrfvpwBfPyFW4bv5otAaDDjcZTyyjjQhSstWPPz2W\nknQtBqe8ohK9pghgPyGcEbaAo7BFExTSqqaHoZ5OQnXf3onBjdJHFwyQYrChiZAJ\nQK0unJwD+B8t+ngAjEhgVoEXzHA3POz3u3l7wXR2+bhpZk1RTWO4+CUAu0FOtLHp\nWTP8UehgrbE0klznkpoTqMLJYSP8PLrC1mbJh8MsQwOxnNX3E2kAOldM7JrIm+WO\n1930A0npE7K0hOx/JAL6t6rJM0DXD+39zTWSBBSAQq0kQM/9HYsGUsRtKEwHUi5i\nPwIDAQAB\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.113549.1.1.13",
+            "out": {
+                "ok": true,
+                "sig_hex": "48ee16af1316ed7cd5ea219094cbccca2dcce7a4d8f9decabd756c4ad366dec2768337114f4d195e14cd05e71d7b810dad672982357c246818cc3dc01863cd57821e8303a2fa95d1e4d6543501dcb9d61de7cae934ed1c0ba67a05547fdd55fe7152c15472c63cb58247fb325d25b3ee360c0c98ef2af3e21b11efc58257d75dfc52bd41bdd2cf038b22ba104fe52ebca6294ef8fa5bb78d69e7a4f95003c5c64af71b7d5ac382e9e947b2bb1bda9333b5f886fae894c99eb50314cca9ec74993c697476d89be27607e53bf80b0da8ee7ca2384c31e224e2559e40f600ecaf7045b8e37854b1f3d01d06243988ea623ab6d9ebd35b408e632d5302abde4889bf",
+                "verified": true
+            }
+        },
+        {
+            "id": "sign-ed25519",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_sign",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEINIwZy5300Fk+aBcf4iK2/2rrla7HYQwf3uD+6iJ/YCh\n-----END PRIVATE KEY-----",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGBPMzJJIexGcw1ghsNGiSXSwBPYoUl8S3hA/iFiRLe4=\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.3.101.112",
+            "out": {
+                "ok": true,
+                "sig_hex": "a7b1c4105888716f380d53f1d091eb0b7373a417b69c6b1fd829cd9edfa246d6b8c17cefb3cae4dfad6b4d476264dfa4ecf1224fb97bb50a2382be45fd052308",
+                "verified": true
+            }
+        },
+        {
+            "id": "sign-ed448",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_sign",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "private_key_pem": "-----BEGIN PRIVATE KEY-----\nMEcCAQAwBQYDK2VxBDsEOWleDIOVyzkKp4r0GuTLNDVhe7t08jIf8o2WS4ykLbdS\n5lLSQUNkTM8I2jDlspCyuvrgliD1LCNJeQ==\n-----END PRIVATE KEY-----",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMEMwBQYDK2VxAzoA4OW4zLkqCcrSQfkdU2lXwX/7WSdJpfp6EelpX3nvvFQSNc4h\nrWudDSZeOAo4J58ai+9lyZ7t0l2A\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.3.101.113",
+            "out": {
+                "ok": true,
+                "sig_hex": "5273b3842cd287b61ef4db5256f832dd64ba8e05684a9f08ca09f4411c8907dfe3b55bca7a36ea35e30fd352051f8eb71412db5ff937f4e18026603c1f65cf25007339933b2a27fa69b25b43b3028d105b16516ac896d581368c2007e426d332fed36d543f7cacc09a0e588ccc5837003b00",
+                "verified": true
+            }
+        },
+        {
+            "id": "verify-ecdsa-p256-sha256",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_verify",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "sig_hex": "3046022100ab962994a452c03623d1339c327d9fed18ea3b6686683fa1ff5559bf8ac1dfff022100c1f5eced4c647263c96c2963ea0a3ff57920e3dcc15b8e1fe4aad62f1fea6537",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZ4u66Fseg+Kc6O6y3CXstqM9nk6Y\nnXfqN1dPWWJVL3ESzNu1rmB2QNwNaATHcfmcMiFUiq02+daP5vuIJcY2gQ==\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.10045.4.3.2",
+            "out": {
+                "ok": true,
+                "verified": true
+            }
+        },
+        {
+            "id": "verify-ecdsa-p256-tampered",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_verify",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e7465737421",
+            "sig_hex": "3046022100ab962994a452c03623d1339c327d9fed18ea3b6686683fa1ff5559bf8ac1dfff022100c1f5eced4c647263c96c2963ea0a3ff57920e3dcc15b8e1fe4aad62f1fea6537",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZ4u66Fseg+Kc6O6y3CXstqM9nk6Y\nnXfqN1dPWWJVL3ESzNu1rmB2QNwNaATHcfmcMiFUiq02+daP5vuIJcY2gQ==\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.10045.4.3.2",
+            "out": {
+                "ok": true,
+                "verified": false
+            }
+        },
+        {
+            "id": "verify-ecdsa-p384-sha384",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_verify",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "sig_hex": "306502306be199a85e92f224b036283136c13895a9946b29bd6e76604c2e2a696a07f1d928537d9a5415626e2153077eda88ef2f023100f1983e433fdb2e8202585ce99a5a60a45d82a08ca78b18b4e475bfeec6fad030e57512f6dc3cd276b835b05ad1e09cb6",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVpfQE3hKOOHaXyM1K2RRji6FEn3Ca3bx\ngTTF+6PjnSHDriMAXnDcZLupoxvhfyH90Vc57YA7NC7DQCDYWGGEDXdElS+9v1Lt\nA0jAPHbuHtPI6cCkZhomWHt97Jxx70Kg\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.10045.4.3.3",
+            "out": {
+                "ok": true,
+                "verified": true
+            }
+        },
+        {
+            "id": "verify-err-key-algo-mismatch",
+            "ability": "crypto.sign_verify",
+            "op": "crypto_verify",
+            "data_hex": "53796e74686574696320504b492074657374207061796c6f616420666f72206578616d706c652e74657374",
+            "sig_hex": "3046022100ab962994a452c03623d1339c327d9fed18ea3b6686683fa1ff5559bf8ac1dfff022100c1f5eced4c647263c96c2963ea0a3ff57920e3dcc15b8e1fe4aad62f1fea6537",
+            "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10LYS0YyXepOkKf12TiN\naE1Zr14Hx8pyRI0TLxv3HmgVrfvpwBfPyFW4bv5otAaDDjcZTyyjjQhSstWPPz2W\nknQtBqe8ohK9pghgPyGcEbaAo7BFExTSqqaHoZ5OQnXf3onBjdJHFwyQYrChiZAJ\nQK0unJwD+B8t+ngAjEhgVoEXzHA3POz3u3l7wXR2+bhpZk1RTWO4+CUAu0FOtLHp\nWTP8UehgrbE0klznkpoTqMLJYSP8PLrC1mbJh8MsQwOxnNX3E2kAOldM7JrIm+WO\n1930A0npE7K0hOx/JAL6t6rJM0DXD+39zTWSBBSAQq0kQM/9HYsGUsRtKEwHUi5i\nPwIDAQAB\n-----END PUBLIC KEY-----",
+            "algo_oid": "1.2.840.10045.4.3.2",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "Signature algorithm ecdsa-with-SHA256 does not support key algorithm rsaEncryption."
+                }
+            }
+        },
+        {
+            "id": "cipher-aes128-cbc",
+            "ability": "crypto.cipher",
+            "op": "crypto_cipher",
+            "algo_der_hex": "301d0609608648016503040102041011111111111111111111111111111111",
+            "key_hex": "01010101010101010101010101010101",
+            "plaintext_hex": "3031323334353637383961626364656630313233343536373839616263646566",
+            "out": {
+                "ok": true,
+                "ciphertext_hex": "8be688bf4819bf6a5efd590d7bb576c769e1b6db657532f503d880b6760e5ba0",
+                "decrypted_hex": "3031323334353637383961626364656630313233343536373839616263646566"
+            }
+        },
+        {
+            "id": "cipher-aes192-cbc",
+            "ability": "crypto.cipher",
+            "op": "crypto_cipher",
+            "algo_der_hex": "301d0609608648016503040116041011111111111111111111111111111111",
+            "key_hex": "020202020202020202020202020202020202020202020202",
+            "plaintext_hex": "30313233343536373839616263646566",
+            "out": {
+                "ok": true,
+                "ciphertext_hex": "914b981804054fd8a01a89cf53128a6e",
+                "decrypted_hex": "30313233343536373839616263646566"
+            }
+        },
+        {
+            "id": "cipher-aes256-cbc",
+            "ability": "crypto.cipher",
+            "op": "crypto_cipher",
+            "algo_der_hex": "301d060960864801650304012a041011111111111111111111111111111111",
+            "key_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+            "plaintext_hex": "30313233343536373839616263646566",
+            "out": {
+                "ok": true,
+                "ciphertext_hex": "9b3b1c8e954ba82da0580af8426198e2",
+                "decrypted_hex": "30313233343536373839616263646566"
+            }
+        },
+        {
+            "id": "cipher-des-ede3-cbc",
+            "ability": "crypto.cipher",
+            "op": "crypto_cipher",
+            "algo_der_hex": "301406082a864886f70d030704082222222222222222",
+            "key_hex": "0123456789abcdef1123456789abcdef2123456789abcdef",
+            "plaintext_hex": "30313233343536373839616263646566",
+            "out": {
+                "ok": true,
+                "ciphertext_hex": "e1c0635249e25ee5c9e1da7172bb5d97",
+                "decrypted_hex": "30313233343536373839616263646566"
+            }
+        }
+    ]
+}

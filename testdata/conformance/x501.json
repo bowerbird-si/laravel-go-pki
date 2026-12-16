@@ -1,0 +1,338 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.6.4"
+        }
+    },
+    "group": "x501",
+    "cases": [
+        {
+            "id": "dn-parse-standard",
+            "ability": "x501.attributes",
+            "op": "dn_parse",
+            "dn": "CN=leaf.example.test, OU=Engineering, O=Example Org, L=Brussels, ST=Brussels, C=BE",
+            "out": {
+                "ok": true,
+                "string": "cn=leaf.example.test,ou=Engineering,o=Example Org,l=Brussels,st=Brussels,c=BE",
+                "der_hex": "307b310b30090603550406130242453111300f06035504080c084272757373656c733111300f06035504070c084272757373656c7331143012060355040a0c0b4578616d706c65204f726731143012060355040b0c0b456e67696e656572696e67311a301806035504030c116c6561662e6578616d706c652e74657374",
+                "rdns": [
+                    [
+                        {
+                            "oid": "2.5.4.6",
+                            "name": "c",
+                            "value": "BE",
+                            "rfc2253": "BE"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.8",
+                            "name": "st",
+                            "value": "Brussels",
+                            "rfc2253": "Brussels"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.7",
+                            "name": "l",
+                            "value": "Brussels",
+                            "rfc2253": "Brussels"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.10",
+                            "name": "o",
+                            "value": "Example Org",
+                            "rfc2253": "Example Org"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.11",
+                            "name": "ou",
+                            "value": "Engineering",
+                            "rfc2253": "Engineering"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.3",
+                            "name": "cn",
+                            "value": "leaf.example.test",
+                            "rfc2253": "leaf.example.test"
+                        }
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "dn-parse-multivalued-rdn",
+            "ability": "x501.dn_parser",
+            "op": "dn_parse",
+            "dn": "CN=Example+SN=Test, O=Example Org, C=US",
+            "out": {
+                "ok": true,
+                "string": "cn=Example+sn=Test,o=Example Org,c=US",
+                "der_hex": "3042310b300906035504061302555331143012060355040a0c0b4578616d706c65204f7267311d300b06035504040c0454657374300e06035504030c074578616d706c65",
+                "rdns": [
+                    [
+                        {
+                            "oid": "2.5.4.6",
+                            "name": "c",
+                            "value": "US",
+                            "rfc2253": "US"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.10",
+                            "name": "o",
+                            "value": "Example Org",
+                            "rfc2253": "Example Org"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.3",
+                            "name": "cn",
+                            "value": "Example",
+                            "rfc2253": "Example"
+                        },
+                        {
+                            "oid": "2.5.4.4",
+                            "name": "sn",
+                            "value": "Test",
+                            "rfc2253": "Test"
+                        }
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "dn-parse-escaped-and-quoted",
+            "ability": "x501.dn_parser",
+            "op": "dn_parse",
+            "dn": "CN=Example\\, Org \\+ Labs, O=\"Quoted, Value\", C=BE",
+            "out": {
+                "ok": true,
+                "string": "cn=Example\\, Org \\+ Labs,o=Quoted\\, Value,c=BE",
+                "der_hex": "3043310b300906035504061302424531163014060355040a0c0d51756f7465642c2056616c7565311c301a06035504030c134578616d706c652c204f7267202b204c616273",
+                "rdns": [
+                    [
+                        {
+                            "oid": "2.5.4.6",
+                            "name": "c",
+                            "value": "BE",
+                            "rfc2253": "BE"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.10",
+                            "name": "o",
+                            "value": "Quoted, Value",
+                            "rfc2253": "Quoted\\, Value"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.3",
+                            "name": "cn",
+                            "value": "Example, Org + Labs",
+                            "rfc2253": "Example\\, Org \\+ Labs"
+                        }
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "dn-parse-oid-and-hex",
+            "ability": "x501.dn_parser",
+            "op": "dn_parse",
+            "dn": "oid.2.5.4.3=#0c0c6578616d706c652e74657374, 1.2.840.113549.1.9.1=alice@example.test",
+            "out": {
+                "ok": true,
+                "string": "cn=example.test,email=alice@example.test",
+                "der_hex": "303a3121301f06092a864886f70d0109010c12616c696365406578616d706c652e746573743115301306035504030c0c6578616d706c652e74657374",
+                "rdns": [
+                    [
+                        {
+                            "oid": "1.2.840.113549.1.9.1",
+                            "name": "email",
+                            "value": "alice@example.test",
+                            "rfc2253": "alice@example.test"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.3",
+                            "name": "cn",
+                            "value": "example.test",
+                            "rfc2253": "example.test"
+                        }
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "dn-parse-semicolon-sep",
+            "ability": "x501.dn_parser",
+            "op": "dn_parse",
+            "dn": "CN=alpha.example.test; O=Example Org",
+            "out": {
+                "ok": true,
+                "string": "cn=alpha.example.test,o=Example Org",
+                "der_hex": "303331143012060355040a0c0b4578616d706c65204f7267311b301906035504030c12616c7068612e6578616d706c652e74657374",
+                "rdns": [
+                    [
+                        {
+                            "oid": "2.5.4.10",
+                            "name": "o",
+                            "value": "Example Org",
+                            "rfc2253": "Example Org"
+                        }
+                    ],
+                    [
+                        {
+                            "oid": "2.5.4.3",
+                            "name": "cn",
+                            "value": "alpha.example.test",
+                            "rfc2253": "alpha.example.test"
+                        }
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "dn-parse-err-trailing-junk",
+            "ability": "x501.dn_parser",
+            "op": "dn_parse",
+            "dn": "CN=ok, invalid",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "Invalid type and value pair."
+                }
+            }
+        },
+        {
+            "id": "dn-escape-specials",
+            "ability": "x501.dn_parser",
+            "op": "dn_escape",
+            "raw": " #leading, + \"quoted\" <tag>; trailing ",
+            "out": {
+                "ok": true,
+                "escaped": "\\ #leading\\, \\+ \\\"quoted\\\" \\<tag\\>\\; trailing\\ "
+            }
+        },
+        {
+            "id": "name-equals-case-and-space",
+            "ability": "x501.name_and_rdn",
+            "op": "name_equals",
+            "dn_a": "CN=  Example   Org , O=Test, C=be",
+            "dn_b": "CN=example org, O=TEST, C=BE",
+            "out": {
+                "ok": true,
+                "equals": true
+            }
+        },
+        {
+            "id": "name-equals-multivalued-order",
+            "ability": "x501.name_and_rdn",
+            "op": "name_equals",
+            "dn_a": "CN=Alpha+OU=Ops, O=Example Org",
+            "dn_b": "OU=ops+CN=alpha, O=Example Org",
+            "out": {
+                "ok": true,
+                "equals": true
+            }
+        },
+        {
+            "id": "name-not-equals-different-oid",
+            "ability": "x501.name_and_rdn",
+            "op": "name_equals",
+            "dn_a": "CN=Example, O=Org",
+            "dn_b": "OU=Example, O=Org",
+            "out": {
+                "ok": true,
+                "equals": false
+            }
+        },
+        {
+            "id": "stringprep-utf8-case-fold-spaces",
+            "ability": "x501.stringprep_and_matching",
+            "op": "stringprep",
+            "string_type": 12,
+            "case_fold": true,
+            "input_hex": "202048c3a96c6c6f09c2ad574f524c442020",
+            "out": {
+                "ok": true,
+                "prepared_hex": "2068c3a96c6c6f2020776f726c6420",
+                "prepared_utf8": " héllo  world "
+            }
+        },
+        {
+            "id": "stringprep-utf8-case-exact",
+            "ability": "x501.stringprep_and_matching",
+            "op": "stringprep",
+            "string_type": 12,
+            "case_fold": false,
+            "input_hex": "202048656c6c6f202020576f726c642020",
+            "out": {
+                "ok": true,
+                "prepared_hex": "2048656c6c6f2020576f726c6420",
+                "prepared_utf8": " Hello  World "
+            }
+        },
+        {
+            "id": "stringprep-all-spaces",
+            "ability": "x501.stringprep_and_matching",
+            "op": "stringprep",
+            "string_type": 12,
+            "case_fold": true,
+            "input_hex": "202020",
+            "out": {
+                "ok": true,
+                "prepared_hex": "2020",
+                "prepared_utf8": "  "
+            }
+        },
+        {
+            "id": "stringprep-err-prohibited-private-use",
+            "ability": "x501.stringprep_and_matching",
+            "op": "stringprep",
+            "string_type": 12,
+            "case_fold": true,
+            "input_hex": "6f6bee8080626164",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "StringPreparationException",
+                    "message": "String contains a prohibited character."
+                }
+            }
+        },
+        {
+            "id": "stringprep-err-combining-marks-dos",
+            "ability": "x501.stringprep_and_matching",
+            "op": "stringprep",
+            "string_type": 12,
+            "case_fold": true,
+            "input_hex": "61cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81cc81",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "StringPreparationException",
+                    "message": "String carries a run of more than 30 combining marks."
+                }
+            }
+        }
+    ]
+}

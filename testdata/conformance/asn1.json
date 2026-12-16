@@ -1,0 +1,1028 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.6.4"
+        }
+    },
+    "group": "asn1",
+    "cases": [
+        {
+            "id": "asn1-decode-short-tag-and-len",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "0403616263",
+            "out": {
+                "ok": true,
+                "consumed": 5,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 4,
+                    "indefinite": false,
+                    "kind": "octet_string",
+                    "bytes_hex": "616263"
+                },
+                "der_hex": "0403616263"
+            }
+        },
+        {
+            "id": "asn1-decode-long-length-128",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "0481804141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141",
+            "out": {
+                "ok": true,
+                "consumed": 131,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 4,
+                    "indefinite": false,
+                    "kind": "octet_string",
+                    "bytes_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+                },
+                "der_hex": "0481804141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141"
+            }
+        },
+        {
+            "id": "asn1-decode-long-tag-31",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "9f1f020102",
+            "out": {
+                "ok": true,
+                "consumed": 5,
+                "element": {
+                    "class": 2,
+                    "constructed": false,
+                    "tag": 31,
+                    "indefinite": false,
+                    "kind": "tagged",
+                    "der_hex": "9f1f020102"
+                },
+                "der_hex": "9f1f020102"
+            }
+        },
+        {
+            "id": "asn1-decode-err-nonminimal-length",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "048103616263",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Length must be encoded in the short form."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-leading-zero-length",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "048200804141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Leading zero octet in a long form length."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-reserved-length-ff",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "04ff00",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Unexpected end of data while decoding long form length."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-nonminimal-tag",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "9f1e0100",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Tag number must be encoded in the short form."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-leading-80-tag",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "9f801f0100",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Leading zero octet in a long form tag number."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-truncated-content",
+            "ability": "asn1.identifier_and_length",
+            "op": "asn1_decode",
+            "der_hex": "04056162",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Length 5 overflows data, 2 bytes left."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-indefinite-seq",
+            "ability": "asn1.indefinite_length",
+            "op": "asn1_decode",
+            "der_hex": "308005000000",
+            "out": {
+                "ok": true,
+                "consumed": 6,
+                "element": {
+                    "class": 0,
+                    "constructed": true,
+                    "tag": 16,
+                    "indefinite": true,
+                    "kind": "sequence",
+                    "elements": [
+                        {
+                            "class": 0,
+                            "constructed": false,
+                            "tag": 5,
+                            "indefinite": false,
+                            "kind": "null"
+                        }
+                    ]
+                },
+                "der_hex": "308005000000"
+            }
+        },
+        {
+            "id": "asn1-encode-bool-true",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "boolean",
+                "value": true
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0101ff"
+            }
+        },
+        {
+            "id": "asn1-encode-bool-false",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "boolean",
+                "value": false
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "010100"
+            }
+        },
+        {
+            "id": "asn1-decode-err-bool-noncanonical",
+            "ability": "asn1.primitives",
+            "op": "asn1_decode",
+            "der_hex": "010101",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "DER encoded boolean true must have all bits set to 1."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-int-zero",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "integer",
+                "value": "0"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "020100"
+            }
+        },
+        {
+            "id": "asn1-encode-int-128",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "integer",
+                "value": "128"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "02020080"
+            }
+        },
+        {
+            "id": "asn1-encode-int-neg128",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "integer",
+                "value": "-128"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "020180"
+            }
+        },
+        {
+            "id": "asn1-encode-int-neg129",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "integer",
+                "value": "-129"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0202ff7f"
+            }
+        },
+        {
+            "id": "asn1-encode-int-bigint",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "integer",
+                "value": "1234567890123456789012345678901234567890"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "021103a0c92075c0dbf3b8acbc5f96ce3f0ad2"
+            }
+        },
+        {
+            "id": "asn1-decode-int-bigint",
+            "ability": "asn1.primitives",
+            "op": "asn1_decode",
+            "der_hex": "021100ffffffffffffffffffffffffffffffff",
+            "out": {
+                "ok": true,
+                "consumed": 19,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 2,
+                    "indefinite": false,
+                    "kind": "integer",
+                    "value": "340282366920938463463374607431768211455"
+                },
+                "der_hex": "021100ffffffffffffffffffffffffffffffff"
+            }
+        },
+        {
+            "id": "asn1-decode-err-int-nonminimal-pos",
+            "ability": "asn1.primitives",
+            "op": "asn1_decode",
+            "der_hex": "02020001",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Integer value must be encoded in the minimum number of octets."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-int-nonminimal-neg",
+            "ability": "asn1.primitives",
+            "op": "asn1_decode",
+            "der_hex": "0202ff80",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Integer value must be encoded in the minimum number of octets."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-enumerated",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "enumerated",
+                "value": "2"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0a0102"
+            }
+        },
+        {
+            "id": "asn1-encode-null",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "null"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0500"
+            }
+        },
+        {
+            "id": "asn1-decode-err-null-nonzero-len",
+            "ability": "asn1.primitives",
+            "op": "asn1_decode",
+            "der_hex": "050100",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Expected length 0, got 1."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-octet-string",
+            "ability": "asn1.primitives",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "octet_string",
+                "bytes_hex": "deadbeef"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0404deadbeef"
+            }
+        },
+        {
+            "id": "asn1-encode-bitstring-unused",
+            "ability": "asn1.bit_string_and_flags",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "bit_string",
+                "bytes_hex": "a0",
+                "unused_bits": 3
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "030203a0"
+            }
+        },
+        {
+            "id": "asn1-decode-bitstring-empty",
+            "ability": "asn1.bit_string_and_flags",
+            "op": "asn1_decode",
+            "der_hex": "030100",
+            "out": {
+                "ok": true,
+                "consumed": 3,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 3,
+                    "indefinite": false,
+                    "kind": "bit_string",
+                    "bytes_hex": "",
+                    "unused_bits": 0,
+                    "num_bits": 0
+                },
+                "der_hex": "030100"
+            }
+        },
+        {
+            "id": "asn1-decode-err-bitstring-nonzero-unused",
+            "ability": "asn1.bit_string_and_flags",
+            "op": "asn1_decode",
+            "der_hex": "030203a1",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "DER encoded bit string must have zero padding."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-bitstring-bad-unused-count",
+            "ability": "asn1.bit_string_and_flags",
+            "op": "asn1_decode",
+            "der_hex": "03020800",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Unused bits in a bit string must be less than 8."
+                }
+            }
+        },
+        {
+            "id": "asn1-flags-key-usage",
+            "ability": "asn1.bit_string_and_flags",
+            "op": "asn1_flags",
+            "bytes_hex": "86",
+            "unused_bits": 1,
+            "width": 9,
+            "test_indices": [
+                0,
+                1,
+                2,
+                5,
+                6,
+                7,
+                8
+            ],
+            "out": {
+                "ok": true,
+                "number": "268",
+                "tests": [
+                    true,
+                    false,
+                    false,
+                    true,
+                    true,
+                    false,
+                    false
+                ],
+                "roundtrip_der_hex": "0303078600"
+            }
+        },
+        {
+            "id": "asn1-encode-oid-sha256rsa",
+            "ability": "asn1.oids",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "oid",
+                "oid": "1.2.840.113549.1.1.11"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "06092a864886f70d01010b"
+            }
+        },
+        {
+            "id": "asn1-encode-oid-joint-iso-large",
+            "ability": "asn1.oids",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "oid",
+                "oid": "2.999.16384"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "06058837818000"
+            }
+        },
+        {
+            "id": "asn1-decode-err-oid-leading-80",
+            "ability": "asn1.oids",
+            "op": "asn1_decode",
+            "der_hex": "06032a8001",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Leading zero octet in an object identifier sub-identifier."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-err-oid-empty",
+            "ability": "asn1.oids",
+            "op": "asn1_decode",
+            "der_hex": "0600",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Object identifier must have at least one content octet."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-relative-oid",
+            "ability": "asn1.oids",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "relative_oid",
+                "oid": "8571.3.2"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0d04c27b0302"
+            }
+        },
+        {
+            "id": "asn1-real-zero",
+            "ability": "asn1.real",
+            "op": "asn1_real_parse",
+            "from_string": "0",
+            "out": {
+                "ok": true,
+                "mantissa": "0",
+                "exponent": "0",
+                "base": 10,
+                "nr3": "0.E+0",
+                "der_hex": "0900"
+            }
+        },
+        {
+            "id": "asn1-real-decimal-nr3",
+            "ability": "asn1.real",
+            "op": "asn1_real_parse",
+            "from_string": "-123.45",
+            "out": {
+                "ok": true,
+                "mantissa": "-12345",
+                "exponent": "-2",
+                "base": 10,
+                "nr3": "-12345.E-2",
+                "der_hex": "090b032d31323334352e452d32"
+            }
+        },
+        {
+            "id": "asn1-real-float-binary",
+            "ability": "asn1.real",
+            "op": "asn1_real_parse",
+            "from_float": 1.5,
+            "out": {
+                "ok": true,
+                "mantissa": "3",
+                "exponent": "-1",
+                "base": 2,
+                "nr3": "15.E-1",
+                "der_hex": "090380ff03"
+            }
+        },
+        {
+            "id": "asn1-real-pos-inf",
+            "ability": "asn1.real",
+            "op": "asn1_real_parse",
+            "der_hex": "090140",
+            "out": {
+                "ok": true,
+                "mantissa": "1",
+                "exponent": "2047",
+                "base": 2,
+                "nr3": null,
+                "der_hex": "090140"
+            }
+        },
+        {
+            "id": "asn1-real-neg-inf",
+            "ability": "asn1.real",
+            "op": "asn1_real_parse",
+            "der_hex": "090141",
+            "out": {
+                "ok": true,
+                "mantissa": "-1",
+                "exponent": "2047",
+                "base": 2,
+                "nr3": null,
+                "der_hex": "090141"
+            }
+        },
+        {
+            "id": "asn1-encode-utf8",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "utf8_string",
+                "value": "Example Org — café"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "0c154578616d706c65204f726720e2809420636166c3a9"
+            }
+        },
+        {
+            "id": "asn1-encode-printable",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "printable_string",
+                "value": "Example-Org (Test)"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "13124578616d706c652d4f726720285465737429"
+            }
+        },
+        {
+            "id": "asn1-decode-err-printable-bracket",
+            "ability": "asn1.strings",
+            "op": "asn1_decode",
+            "der_hex": "1303615d62",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Not a valid PrintableString string."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-ia5",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "ia5_string",
+                "value": "alice@example.test"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "1612616c696365406578616d706c652e74657374"
+            }
+        },
+        {
+            "id": "asn1-encode-numeric",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "numeric_string",
+                "value": "123 456"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "120731323320343536"
+            }
+        },
+        {
+            "id": "asn1-encode-visible",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "visible_string",
+                "value": "Hello!"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "1a0648656c6c6f21"
+            }
+        },
+        {
+            "id": "asn1-encode-bmp",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "bmp_string",
+                "bytes_hex": "00410042"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "1e0400410042"
+            }
+        },
+        {
+            "id": "asn1-decode-err-bmp-surrogate",
+            "ability": "asn1.strings",
+            "op": "asn1_decode",
+            "der_hex": "1e02d800",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Not a valid BMPString string."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-universal",
+            "ability": "asn1.strings",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "universal_string",
+                "bytes_hex": "00000041"
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "1c0400000041"
+            }
+        },
+        {
+            "id": "asn1-decode-constructed-octet",
+            "ability": "asn1.strings",
+            "op": "asn1_decode",
+            "der_hex": "24080402616204026364",
+            "out": {
+                "ok": true,
+                "consumed": 10,
+                "element": {
+                    "class": 0,
+                    "constructed": true,
+                    "tag": 4,
+                    "indefinite": false,
+                    "kind": "constructed_string",
+                    "string_hex": "61626364",
+                    "parts": 2
+                },
+                "der_hex": "24080402616204026364"
+            }
+        },
+        {
+            "id": "asn1-decode-utctime-2026",
+            "ability": "asn1.time",
+            "op": "asn1_decode",
+            "der_hex": "170d3236303631353132303030305a",
+            "out": {
+                "ok": true,
+                "consumed": 15,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 23,
+                    "indefinite": false,
+                    "kind": "utc_time",
+                    "iso": "2026-06-15T12:00:00Z"
+                },
+                "der_hex": "170d3236303631353132303030305a"
+            }
+        },
+        {
+            "id": "asn1-decode-utctime-1999",
+            "ability": "asn1.time",
+            "op": "asn1_decode",
+            "der_hex": "170d3939313233313233353935395a",
+            "out": {
+                "ok": true,
+                "consumed": 15,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 23,
+                    "indefinite": false,
+                    "kind": "utc_time",
+                    "iso": "1999-12-31T23:59:59Z"
+                },
+                "der_hex": "170d3939313233313233353935395a"
+            }
+        },
+        {
+            "id": "asn1-decode-err-utctime-rollover",
+            "ability": "asn1.time",
+            "op": "asn1_decode",
+            "der_hex": "170d3236303233303132303030305a",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Invalid UTCTime value."
+                }
+            }
+        },
+        {
+            "id": "asn1-decode-gentime-frac",
+            "ability": "asn1.time",
+            "op": "asn1_decode",
+            "der_hex": "181332303530303631353132303030302e3132355a",
+            "out": {
+                "ok": true,
+                "consumed": 21,
+                "element": {
+                    "class": 0,
+                    "constructed": false,
+                    "tag": 24,
+                    "indefinite": false,
+                    "kind": "generalized_time",
+                    "iso": "2050-06-15T12:00:00.125Z"
+                },
+                "der_hex": "181332303530303631353132303030302e3132355a"
+            }
+        },
+        {
+            "id": "asn1-decode-err-gentime-trailing-zero",
+            "ability": "asn1.time",
+            "op": "asn1_decode",
+            "der_hex": "181332303530303631353132303030302e3132305a",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Fractional seconds must omit trailing zeroes."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-seq",
+            "ability": "asn1.structures",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "sequence",
+                "elements": [
+                    {
+                        "kind": "integer",
+                        "value": "1"
+                    },
+                    {
+                        "kind": "null"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "30050201010500"
+            }
+        },
+        {
+            "id": "asn1-set-sort-by-tag",
+            "ability": "asn1.structures",
+            "op": "asn1_set_sort",
+            "mode": "set",
+            "der_hex": "310805000201010101ff",
+            "out": {
+                "ok": true,
+                "der_hex": "31080101ff0201010500"
+            }
+        },
+        {
+            "id": "asn1-set-of-sort-by-der",
+            "ability": "asn1.structures",
+            "op": "asn1_set_sort",
+            "mode": "set_of",
+            "der_hex": "3109020105020101020103",
+            "out": {
+                "ok": true,
+                "der_hex": "3109020101020103020105"
+            }
+        },
+        {
+            "id": "asn1-decode-err-eoc-in-definite-seq",
+            "ability": "asn1.structures",
+            "op": "asn1_decode",
+            "der_hex": "300405000000",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "End-of-contents is not allowed in a definite length structure."
+                }
+            }
+        },
+        {
+            "id": "asn1-encode-explicit-ctx",
+            "ability": "asn1.tagged_types",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "explicit_tag",
+                "tag": 0,
+                "inner": {
+                    "kind": "integer",
+                    "value": "2"
+                }
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "a003020102"
+            }
+        },
+        {
+            "id": "asn1-encode-implicit-ctx",
+            "ability": "asn1.tagged_types",
+            "op": "asn1_encode",
+            "spec": {
+                "kind": "implicit_tag",
+                "tag": 2,
+                "inner": {
+                    "kind": "ia5_string",
+                    "value": "example.test"
+                }
+            },
+            "out": {
+                "ok": true,
+                "der_hex": "820c6578616d706c652e74657374"
+            }
+        },
+        {
+            "id": "asn1-decode-explicit-ctx",
+            "ability": "asn1.tagged_types",
+            "op": "asn1_decode",
+            "der_hex": "a003020102",
+            "out": {
+                "ok": true,
+                "consumed": 5,
+                "element": {
+                    "class": 2,
+                    "constructed": true,
+                    "tag": 0,
+                    "indefinite": false,
+                    "kind": "tagged",
+                    "der_hex": "a003020102",
+                    "explicit": {
+                        "class": 0,
+                        "constructed": false,
+                        "tag": 2,
+                        "indefinite": false,
+                        "kind": "integer",
+                        "value": "2"
+                    }
+                },
+                "der_hex": "a003020102"
+            }
+        },
+        {
+            "id": "asn1-decode-application-tag",
+            "ability": "asn1.tagged_types",
+            "op": "asn1_decode",
+            "der_hex": "41026162",
+            "out": {
+                "ok": true,
+                "consumed": 4,
+                "element": {
+                    "class": 1,
+                    "constructed": false,
+                    "tag": 1,
+                    "indefinite": false,
+                    "kind": "tagged",
+                    "der_hex": "41026162"
+                },
+                "der_hex": "41026162"
+            }
+        },
+        {
+            "id": "asn1-nesting-depth-ok",
+            "ability": "asn1.nesting_depth_limits",
+            "op": "asn1_decode",
+            "max_nesting_depth": 5,
+            "der_hex": "30083006300430020500",
+            "out": {
+                "ok": true,
+                "consumed": 10,
+                "element": {
+                    "class": 0,
+                    "constructed": true,
+                    "tag": 16,
+                    "indefinite": false,
+                    "kind": "sequence",
+                    "elements": [
+                        {
+                            "class": 0,
+                            "constructed": true,
+                            "tag": 16,
+                            "indefinite": false,
+                            "kind": "sequence",
+                            "elements": [
+                                {
+                                    "class": 0,
+                                    "constructed": true,
+                                    "tag": 16,
+                                    "indefinite": false,
+                                    "kind": "sequence",
+                                    "elements": [
+                                        {
+                                            "class": 0,
+                                            "constructed": true,
+                                            "tag": 16,
+                                            "indefinite": false,
+                                            "kind": "sequence",
+                                            "elements": [
+                                                {
+                                                    "class": 0,
+                                                    "constructed": false,
+                                                    "tag": 5,
+                                                    "indefinite": false,
+                                                    "kind": "null"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "der_hex": "30083006300430020500"
+            }
+        },
+        {
+            "id": "asn1-nesting-depth-exceeded",
+            "ability": "asn1.nesting_depth_limits",
+            "op": "asn1_decode",
+            "max_nesting_depth": 4,
+            "der_hex": "30083006300430020500",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Maximum allowed nesting depth of 4 exceeded while decoding."
+                }
+            }
+        }
+    ]
+}

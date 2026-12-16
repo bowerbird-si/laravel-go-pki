@@ -1,0 +1,508 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.6.4"
+        }
+    },
+    "group": "crypto_types",
+    "cases": [
+        {
+            "id": "algo-rsa-encryption",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300d06092a864886f70d0101010500",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.1.1.1",
+                "name": "rsaEncryption",
+                "class": "RSAEncryptionAlgorithmIdentifier",
+                "der_hex": "300d06092a864886f70d0101010500"
+            }
+        },
+        {
+            "id": "algo-ec-p256",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "301306072a8648ce3d020106082a8648ce3d030107",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.10045.2.1",
+                "name": "ecPublicKey",
+                "class": "ECPublicKeyAlgorithmIdentifier",
+                "der_hex": "301306072a8648ce3d020106082a8648ce3d030107",
+                "named_curve": "1.2.840.10045.3.1.7"
+            }
+        },
+        {
+            "id": "algo-ed25519",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300506032b6570",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.112",
+                "name": "id-Ed25519",
+                "class": "Ed25519AlgorithmIdentifier",
+                "der_hex": "300506032b6570",
+                "supports_rsa": false,
+                "supports_ec": false,
+                "supports_ed25519": true,
+                "supports_ed448": false
+            }
+        },
+        {
+            "id": "algo-ed448",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300506032b6571",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.113",
+                "name": "id-Ed448",
+                "class": "Ed448AlgorithmIdentifier",
+                "der_hex": "300506032b6571",
+                "supports_rsa": false,
+                "supports_ec": false,
+                "supports_ed25519": false,
+                "supports_ed448": true
+            }
+        },
+        {
+            "id": "algo-x25519",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300506032b656e",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.110",
+                "name": "id-X25519",
+                "class": "X25519AlgorithmIdentifier",
+                "der_hex": "300506032b656e"
+            }
+        },
+        {
+            "id": "algo-x448",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300506032b656f",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.111",
+                "name": "id-X448",
+                "class": "X448AlgorithmIdentifier",
+                "der_hex": "300506032b656f"
+            }
+        },
+        {
+            "id": "algo-sha256-rsa",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300d06092a864886f70d01010b0500",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.1.1.11",
+                "name": "sha256WithRSAEncryption",
+                "class": "SHA256WithRSAEncryptionAlgorithmIdentifier",
+                "der_hex": "300d06092a864886f70d01010b0500",
+                "supports_rsa": true,
+                "supports_ec": false,
+                "supports_ed25519": false,
+                "supports_ed448": false
+            }
+        },
+        {
+            "id": "algo-ecdsa-sha256",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300a06082a8648ce3d040302",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.10045.4.3.2",
+                "name": "ecdsa-with-SHA256",
+                "class": "ECDSAWithSHA256AlgorithmIdentifier",
+                "der_hex": "300a06082a8648ce3d040302",
+                "supports_rsa": false,
+                "supports_ec": true,
+                "supports_ed25519": false,
+                "supports_ed448": false
+            }
+        },
+        {
+            "id": "algo-sha256-hash",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300b0609608648016503040201",
+            "out": {
+                "ok": true,
+                "oid": "2.16.840.1.101.3.4.2.1",
+                "name": "sha256",
+                "class": "SHA256AlgorithmIdentifier",
+                "der_hex": "300b0609608648016503040201"
+            }
+        },
+        {
+            "id": "algo-hmac-sha256",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300a06082a864886f70d0209",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.2.9",
+                "name": "hmacWithSHA256",
+                "class": "HMACWithSHA256AlgorithmIdentifier",
+                "der_hex": "300a06082a864886f70d0209"
+            }
+        },
+        {
+            "id": "algo-aes128-cbc",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "301d0609608648016503040102041011111111111111111111111111111111",
+            "out": {
+                "ok": true,
+                "oid": "2.16.840.1.101.3.4.1.2",
+                "name": "aes128-CBC",
+                "class": "AES128CBCAlgorithmIdentifier",
+                "der_hex": "301d0609608648016503040102041011111111111111111111111111111111",
+                "key_size": 16,
+                "iv_size": 16,
+                "iv_hex": "11111111111111111111111111111111",
+                "block_size": 16
+            }
+        },
+        {
+            "id": "algo-des-ede3-cbc",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "301406082a864886f70d030704082222222222222222",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.3.7",
+                "name": "des-EDE3-CBC",
+                "class": "DESEDE3CBCAlgorithmIdentifier",
+                "der_hex": "301406082a864886f70d030704082222222222222222",
+                "key_size": 24,
+                "iv_size": 8,
+                "iv_hex": "2222222222222222",
+                "block_size": 8
+            }
+        },
+        {
+            "id": "algo-rc2-cbc-128",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "301906082a864886f70d0302300d02013a04082222222222222222",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.3.2",
+                "name": "rc2-cbc",
+                "class": "RC2CBCAlgorithmIdentifier",
+                "der_hex": "301906082a864886f70d0302300d02013a04082222222222222222",
+                "key_size": 16,
+                "iv_size": 8,
+                "iv_hex": "2222222222222222",
+                "block_size": 8,
+                "effective_key_bits": 128
+            }
+        },
+        {
+            "id": "algo-unknown-generic",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300606042a030405",
+            "out": {
+                "ok": true,
+                "oid": "1.2.3.4.5",
+                "name": "1.2.3.4.5",
+                "class": "GenericAlgorithmIdentifier",
+                "der_hex": "300606042a030405"
+            }
+        },
+        {
+            "id": "algo-err-too-many-elements",
+            "ability": "crypto.algorithm_identifiers",
+            "op": "algo_decode",
+            "der_hex": "300f06092a864886f70d01010105000500",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "UnexpectedValueException",
+                    "message": "AlgorithmIdentifier must have at most 2 elements, got 3."
+                }
+            }
+        },
+        {
+            "id": "spki-rsa-2048",
+            "ability": "crypto.keys_rsa",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA10LYS0YyXepOkKf12TiN\naE1Zr14Hx8pyRI0TLxv3HmgVrfvpwBfPyFW4bv5otAaDDjcZTyyjjQhSstWPPz2W\nknQtBqe8ohK9pghgPyGcEbaAo7BFExTSqqaHoZ5OQnXf3onBjdJHFwyQYrChiZAJ\nQK0unJwD+B8t+ngAjEhgVoEXzHA3POz3u3l7wXR2+bhpZk1RTWO4+CUAu0FOtLHp\nWTP8UehgrbE0klznkpoTqMLJYSP8PLrC1mbJh8MsQwOxnNX3E2kAOldM7JrIm+WO\n1930A0npE7K0hOx/JAL6t6rJM0DXD+39zTWSBBSAQq0kQM/9HYsGUsRtKEwHUi5i\nPwIDAQAB\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.1.1.1",
+                "key_id_hex": "bbe740c38e983f65c6c7bf1f01f5c98b1b598eda",
+                "key_id64_hex": "41f5c98b1b598eda",
+                "public_key_class": "RSAPublicKey",
+                "der_hex": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100d742d84b46325dea4e90a7f5d9388d684d59af5e07c7ca72448d132f1bf71e6815adfbe9c017cfc855b86efe68b406830e37194f2ca38d0852b2d58f3f3d9692742d06a7bca212bda608603f219c11b680a3b0451314d2aaa687a19e4e4275dfde89c18dd247170c9062b0a189900940ad2e9c9c03f81f2dfa78008c4860568117cc70373cecf7bb797bc17476f9b869664d514d63b8f82500bb414eb4b1e95933fc51e860adb134925ce7929a13a8c2c96123fc3cbac2d666c987c32c4303b19cd5f71369003a574cec9ac89be58ed7ddf40349e913b2b484ec7f2402fab7aac93340d70fedfdcd359204148042ad2440cffd1d8b0652c46d284c07522e623f0203010001",
+                "modulus": "27174198015726188377896056745362417131181522251544499361536487504440528446142961557574183188371552177023509590472795372295282331758608769394846263948134698759432694739042872732285610033224882623346213066947940758400000713753459842353729355612518910723083332513921030204610247613620502836803137093625077621633792914948932821025717447414820950632099923759463339922892465349468234468234349273848297300524399594205028630619612329496658835881012526785768913999065441711304675382009504940361998534812837221667482061294209683057980842806410950892504552171538368543612174893811594991743794567276974144665598882577050550297151",
+                "public_exponent": "65537"
+            }
+        },
+        {
+            "id": "pkcs8-rsa-2048",
+            "ability": "crypto.keys_rsa",
+            "op": "pkcs8_decode",
+            "pem": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDXQthLRjJd6k6Q\np/XZOI1oTVmvXgfHynJEjRMvG/ceaBWt++nAF8/IVbhu/mi0BoMONxlPLKONCFKy\n1Y8/PZaSdC0Gp7yiEr2mCGA/IZwRtoCjsEUTFNKqpoehnk5Cdd/eicGN0kcXDJBi\nsKGJkAlArS6cnAP4Hy36eACMSGBWgRfMcDc87Pe7eXvBdHb5uGlmTVFNY7j4JQC7\nQU60selZM/xR6GCtsTSSXOeSmhOowslhI/w8usLWZsmHwyxDA7Gc1fcTaQA6V0zs\nmsib5Y7X3fQDSekTsrSE7H8kAvq3qskzQNcP7f3NNZIEFIBCrSRAz/0diwZSxG0o\nTAdSLmI/AgMBAAECggEAHLWY7LaDXSyKJ0I0yIXXBkQwDp2MjW7zZ9p7kTA6Td81\nP6vLdIfjJHrvoDi6H4MxfiHcdEd7K1d4Kssk0cXAYUQGr/k1xVVD30hasyYjueZh\n/cgyo5AxZfp+jbr0ARUriHNNp0FA+Kf/px9GTCHeZLaJnZremfxpQMXkfNE3rWby\nLt9y417yUgI3u5UPGop8FCyKWj4e9ZfpFABSB3es9ejfhqooOnvytXu7d3JQe9X6\nS1f/j8YHFhPRfJK+8MlzFckUf4lTfTSmV9iGMxZxwe2pqhrOtW0tEh0YwNuvD2GO\nMpgkB3RvsIjQ9sKBZN3yma5sD/1NIq2u5zR43aGwMQKBgQD5XmYdM5Vv+nGHbep5\nRBmL8YRxXBvCCAWB0yG4TkEmuCdCsud5Z6FvLxS2UO4tyneueK6CQjAm8uy0/DLQ\nqeXJxTDPbH0F+YPORQoUTEDu5L+W7cLmXyXC0NQ988i5gbilYq7hIoCByg7ekjjG\n6D1GtKpZZoAWV8AUzj5RUczxbQKBgQDc/EFOu0iQLj3QRLcnNopiU/uqOWUPw2xK\nK7MVOZ5NCeMw751L98dB0k+klEVo/28vQQm1L9u7a1k2QSAjksdzOAnDDsOWjzyi\nPDUqw8MtV9Q8o63rt4CW5CluaTW/KJyDVFukSIU7qqV5zFD9fxYVNMx0QXpvRLi8\nGf0msz0C2wKBgHlu2LcbqYfQI3zZr7bBzNbzE5XITtQb5+Kil+cSZHOgda3rRQE/\nz8M+4A0wN+wgjktuBTz1UlGFNnOj5HLsaTPqTKyVngRMzzyhLhlYUL6Esi+jNKfO\naasG2nQYxQRhATO4bITBsmaBqOAFwJRL/5rw24uReIpozObU0E/1T6G5AoGALn+t\nxkFGLYBtZUtwNoIVcEc3p0PYbg6y1JCJaCftlUxFT+C7emayuLjmJT1Ftag53vmS\nb1uYosEdznq5poKWETpzY2XR5fZRzdlZXpw+j2XxtKjESdsc5aMwzJi6xHRpKoEv\nn0vbLQjlNNG3IQACx4eKldPJTWxqaroVOHVymw0CgYAJCEMMTYyYQbHNA8PXa1Ji\n85+1rBnsm+IfDn4XIdvPqNSCeU0gwajwBvDZnneiLq6faZttvcBO9dGjfLYmW5EP\n8o4xbeiKE2ldNcz8jpBIZGN2xfRJUo/DGV+mmsaKe9e3cipcgKh0VA1O7+kVPCNE\nz/17J/bHWMCQhbzjB+zZXA==\n-----END PRIVATE KEY-----",
+            "out": {
+                "ok": true,
+                "version": 0,
+                "oid": "1.2.840.113549.1.1.1",
+                "private_key_class": "RSAPrivateKey",
+                "has_public_key_data": false,
+                "der_hex": "308204bc020100300d06092a864886f70d0101010500048204a6308204a20201000282010100d742d84b46325dea4e90a7f5d9388d684d59af5e07c7ca72448d132f1bf71e6815adfbe9c017cfc855b86efe68b406830e37194f2ca38d0852b2d58f3f3d9692742d06a7bca212bda608603f219c11b680a3b0451314d2aaa687a19e4e4275dfde89c18dd247170c9062b0a189900940ad2e9c9c03f81f2dfa78008c4860568117cc70373cecf7bb797bc17476f9b869664d514d63b8f82500bb414eb4b1e95933fc51e860adb134925ce7929a13a8c2c96123fc3cbac2d666c987c32c4303b19cd5f71369003a574cec9ac89be58ed7ddf40349e913b2b484ec7f2402fab7aac93340d70fedfdcd359204148042ad2440cffd1d8b0652c46d284c07522e623f0203010001028201001cb598ecb6835d2c8a274234c885d70644300e9d8c8d6ef367da7b91303a4ddf353fabcb7487e3247aefa038ba1f83317e21dc74477b2b57782acb24d1c5c0614406aff935c55543df485ab32623b9e661fdc832a3903165fa7e8dbaf401152b88734da74140f8a7ffa71f464c21de64b6899d9ade99fc6940c5e47cd137ad66f22edf72e35ef2520237bb950f1a8a7c142c8a5a3e1ef597e91400520777acf5e8df86aa283a7bf2b57bbb7772507bd5fa4b57ff8fc6071613d17c92bef0c97315c9147f89537d34a657d886331671c1eda9aa1aceb56d2d121d18c0dbaf0f618e32982407746fb088d0f6c28164ddf299ae6c0ffd4d22adaee73478dda1b03102818100f95e661d33956ffa71876dea7944198bf184715c1bc2080581d321b84e4126b82742b2e77967a16f2f14b650ee2dca77ae78ae82423026f2ecb4fc32d0a9e5c9c530cf6c7d05f983ce450a144c40eee4bf96edc2e65f25c2d0d43df3c8b981b8a562aee1228081ca0ede9238c6e83d46b4aa5966801657c014ce3e5151ccf16d02818100dcfc414ebb48902e3dd044b727368a6253fbaa39650fc36c4a2bb315399e4d09e330ef9d4bf7c741d24fa4944568ff6f2f4109b52fdbbb6b593641202392c7733809c30ec3968f3ca23c352ac3c32d57d43ca3adebb78096e4296e6935bf289c83545ba448853baaa579cc50fd7f161534cc74417a6f44b8bc19fd26b33d02db028180796ed8b71ba987d0237cd9afb6c1ccd6f31395c84ed41be7e2a297e7126473a075adeb45013fcfc33ee00d3037ec208e4b6e053cf55251853673a3e472ec6933ea4cac959e044ccf3ca12e195850be84b22fa334a7ce69ab06da7418c504610133b86c84c1b26681a8e005c0944bff9af0db8b91788a68cce6d4d04ff54fa1b90281802e7fadc641462d806d654b70368215704737a743d86e0eb2d490896827ed954c454fe0bb7a66b2b8b8e6253d45b5a839def9926f5b98a2c11dce7ab9a68296113a736365d1e5f651cdd9595e9c3e8f65f1b4a8c449db1ce5a330cc98bac474692a812f9f4bdb2d08e534d1b7210002c7878a95d3c94d6c6a6aba153875729b0d0281800908430c4d8c9841b1cd03c3d76b5262f39fb5ac19ec9be21f0e7e1721dbcfa8d482794d20c1a8f006f0d99e77a22eae9f699b6dbdc04ef5d1a37cb6265b910ff28e316de88a13695d35ccfc8e9048646376c5f449528fc3195fa69ac68a7bd7b7722a5c80a874540d4eefe9153c2344cffd7b27f6c758c09085bce307ecd95c",
+                "modulus_len": 617,
+                "public_exponent": "65537",
+                "public_key_id_hex": "bbe740c38e983f65c6c7bf1f01f5c98b1b598eda"
+            }
+        },
+        {
+            "id": "spki-ec-p256",
+            "ability": "crypto.keys_ec",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEZ4u66Fseg+Kc6O6y3CXstqM9nk6Y\nnXfqN1dPWWJVL3ESzNu1rmB2QNwNaATHcfmcMiFUiq02+daP5vuIJcY2gQ==\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.10045.2.1",
+                "key_id_hex": "6f29accc29aa27293b34c056d9a27ba8acb5bbfd",
+                "key_id64_hex": "49a27ba8acb5bbfd",
+                "public_key_class": "ECPublicKey",
+                "der_hex": "3059301306072a8648ce3d020106082a8648ce3d03010703420004678bbae85b1e83e29ce8eeb2dc25ecb6a33d9e4e989d77ea37574f5962552f7112ccdbb5ae607640dc0d6804c771f99c3221548aad36f9d68fe6fb8825c63681",
+                "named_curve": "1.2.840.10045.3.1.7",
+                "compressed": false,
+                "ec_point_hex": "04678bbae85b1e83e29ce8eeb2dc25ecb6a33d9e4e989d77ea37574f5962552f7112ccdbb5ae607640dc0d6804c771f99c3221548aad36f9d68fe6fb8825c63681"
+            }
+        },
+        {
+            "id": "pkcs8-ec-p256",
+            "ability": "crypto.keys_ec",
+            "op": "pkcs8_decode",
+            "pem": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgBpHHjZlYeog0BR19\n4djS5lsm+v6QZPEtEs7qNf28mAOhRANCAARni7roWx6D4pzo7rLcJey2oz2eTpid\nd+o3V09ZYlUvcRLM27WuYHZA3A1oBMdx+ZwyIVSKrTb51o/m+4glxjaB\n-----END PRIVATE KEY-----",
+            "out": {
+                "ok": true,
+                "version": 0,
+                "oid": "1.2.840.10045.2.1",
+                "private_key_class": "ECPrivateKey",
+                "has_public_key_data": false,
+                "der_hex": "308187020100301306072a8648ce3d020106082a8648ce3d030107046d306b02010104200691c78d99587a8834051d7de1d8d2e65b26fafe9064f12d12ceea35fdbc9803a14403420004678bbae85b1e83e29ce8eeb2dc25ecb6a33d9e4e989d77ea37574f5962552f7112ccdbb5ae607640dc0d6804c771f99c3221548aad36f9d68fe6fb8825c63681",
+                "named_curve": "1.2.840.10045.3.1.7",
+                "has_public_key": true,
+                "public_key_id_hex": "6f29accc29aa27293b34c056d9a27ba8acb5bbfd"
+            }
+        },
+        {
+            "id": "spki-ec-p384",
+            "ability": "crypto.keys_ec",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEVpfQE3hKOOHaXyM1K2RRji6FEn3Ca3bx\ngTTF+6PjnSHDriMAXnDcZLupoxvhfyH90Vc57YA7NC7DQCDYWGGEDXdElS+9v1Lt\nA0jAPHbuHtPI6cCkZhomWHt97Jxx70Kg\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.10045.2.1",
+                "key_id_hex": "3475b6655de32d7b2df65915e965d559f7a9e060",
+                "key_id64_hex": "4965d559f7a9e060",
+                "public_key_class": "ECPublicKey",
+                "der_hex": "3076301006072a8648ce3d020106052b81040022036200045697d013784a38e1da5f23352b64518e2e85127dc26b76f18134c5fba3e39d21c3ae23005e70dc64bba9a31be17f21fdd15739ed803b342ec34020d85861840d7744952fbdbf52ed0348c03c76ee1ed3c8e9c0a4661a26587b7dec9c71ef42a0",
+                "named_curve": "1.3.132.0.34",
+                "compressed": false,
+                "ec_point_hex": "045697d013784a38e1da5f23352b64518e2e85127dc26b76f18134c5fba3e39d21c3ae23005e70dc64bba9a31be17f21fdd15739ed803b342ec34020d85861840d7744952fbdbf52ed0348c03c76ee1ed3c8e9c0a4661a26587b7dec9c71ef42a0"
+            }
+        },
+        {
+            "id": "spki-ec-p521",
+            "ability": "crypto.keys_ec",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQARYuMWlad4H0HXJeAB3IntYbOpcdG\nomfh8UM17kc0XgCzl+BX43qfNI7jE3xVlK/vOantHtDrFCw88Jr+R+NH0E0ACogl\noceyGQupmRjE9on/ab1Czk+aL/JykKRSL9hjsbnwkujlRtnhLbMlC8BW9NQOmWd3\nlo6E2ZVUSwfay5JaIcc=\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.10045.2.1",
+                "key_id_hex": "1dc2a1bad3631b41108056c756b402bc389d8706",
+                "key_id64_hex": "46b402bc389d8706",
+                "public_key_class": "ECPublicKey",
+                "der_hex": "30819b301006072a8648ce3d020106052b81040023038186000400458b8c5a569de07d075c9780077227b586cea5c746a267e1f14335ee47345e00b397e057e37a9f348ee3137c5594afef39a9ed1ed0eb142c3cf09afe47e347d04d000a8825a1c7b2190ba99918c4f689ff69bd42ce4f9a2ff27290a4522fd863b1b9f092e8e546d9e12db3250bc056f4d40e996777968e84d995544b07dacb925a21c7",
+                "named_curve": "1.3.132.0.35",
+                "compressed": false,
+                "ec_point_hex": "0400458b8c5a569de07d075c9780077227b586cea5c746a267e1f14335ee47345e00b397e057e37a9f348ee3137c5594afef39a9ed1ed0eb142c3cf09afe47e347d04d000a8825a1c7b2190ba99918c4f689ff69bd42ce4f9a2ff27290a4522fd863b1b9f092e8e546d9e12db3250bc056f4d40e996777968e84d995544b07dacb925a21c7"
+            }
+        },
+        {
+            "id": "spki-ed25519",
+            "ability": "crypto.keys_rfc8410",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGBPMzJJIexGcw1ghsNGiSXSwBPYoUl8S3hA/iFiRLe4=\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.112",
+                "key_id_hex": "1d8d3fc24a66fed292203829b7e30fa875fcf273",
+                "key_id64_hex": "47e30fa875fcf273",
+                "public_key_class": "Ed25519PublicKey",
+                "der_hex": "302a300506032b65700321001813cccc92487b119cc35821b0d1a24974b004f628525f12de103f8858912dee"
+            }
+        },
+        {
+            "id": "pkcs8-ed25519",
+            "ability": "crypto.keys_rfc8410",
+            "op": "pkcs8_decode",
+            "pem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEINIwZy5300Fk+aBcf4iK2/2rrla7HYQwf3uD+6iJ/YCh\n-----END PRIVATE KEY-----",
+            "out": {
+                "ok": true,
+                "version": 0,
+                "oid": "1.3.101.112",
+                "private_key_class": "Ed25519PrivateKey",
+                "has_public_key_data": false,
+                "der_hex": "302e020100300506032b657004220420d230672e77d34164f9a05c7f888adbfdabae56bb1d84307f7b83fba889fd80a1",
+                "public_key_id_hex": null
+            }
+        },
+        {
+            "id": "spki-ed448",
+            "ability": "crypto.keys_rfc8410",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMEMwBQYDK2VxAzoA4OW4zLkqCcrSQfkdU2lXwX/7WSdJpfp6EelpX3nvvFQSNc4h\nrWudDSZeOAo4J58ai+9lyZ7t0l2A\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.113",
+                "key_id_hex": "e60fd78fb7fc184016cad9df16e7c0d92017154c",
+                "key_id64_hex": "46e7c0d92017154c",
+                "public_key_class": "Ed448PublicKey",
+                "der_hex": "3043300506032b6571033a00e0e5b8ccb92a09cad241f91d536957c17ffb592749a5fa7a11e9695f79efbc541235ce21ad6b9d0d265e380a38279f1a8bef65c99eedd25d80"
+            }
+        },
+        {
+            "id": "pkcs8-ed448",
+            "ability": "crypto.keys_rfc8410",
+            "op": "pkcs8_decode",
+            "pem": "-----BEGIN PRIVATE KEY-----\nMEcCAQAwBQYDK2VxBDsEOWleDIOVyzkKp4r0GuTLNDVhe7t08jIf8o2WS4ykLbdS\n5lLSQUNkTM8I2jDlspCyuvrgliD1LCNJeQ==\n-----END PRIVATE KEY-----",
+            "out": {
+                "ok": true,
+                "version": 0,
+                "oid": "1.3.101.113",
+                "private_key_class": "Ed448PrivateKey",
+                "has_public_key_data": false,
+                "der_hex": "3047020100300506032b6571043b0439695e0c8395cb390aa78af41ae4cb3435617bbb74f2321ff28d964b8ca42db752e652d24143644ccf08da30e5b290b2bafae09620f52c234979",
+                "public_key_id_hex": null
+            }
+        },
+        {
+            "id": "spki-x25519",
+            "ability": "crypto.keys_rfc8410",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAmDzmUIYhohnmu2NOixB1JlYWjZCgStof2Fs4IcbxeW0=\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.110",
+                "key_id_hex": "0e26bf8903e29acc353e316419f9ac7463c02dd0",
+                "key_id64_hex": "49f9ac7463c02dd0",
+                "public_key_class": "X25519PublicKey",
+                "der_hex": "302a300506032b656e032100983ce6508621a219e6bb634e8b10752656168d90a04ada1fd85b3821c6f1796d"
+            }
+        },
+        {
+            "id": "spki-x448",
+            "ability": "crypto.keys_rfc8410",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMEIwBQYDK2VvAzkAYkLg56jMX9dEtjhm6lBSV/Sc0rQFNjd5Dnn7Ouk87TRYdDv9\n5hQkvSRisVGZ3JFxjJMUbEIfjcQ=\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.3.101.111",
+                "key_id_hex": "8b1554a4fb4d76bf22359cd90ff4a244e8af2a4b",
+                "key_id64_hex": "4ff4a244e8af2a4b",
+                "public_key_class": "X448PublicKey",
+                "der_hex": "3042300506032b656f0339006242e0e7a8cc5fd744b63866ea505257f49cd2b4053637790e79fb3ae93ced3458743bfde61424bd2462b15199dc91718c93146c421f8dc4"
+            }
+        },
+        {
+            "id": "envelope-spki-kid-root",
+            "ability": "crypto.key_envelopes",
+            "op": "spki_decode",
+            "pem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsLaQ/mBHcIUrPLnRfAt+\ntfdLc8J2oq0mRqu3AXI2dxfCov7U8HWkEFL4WH0UfrQpAF3IkUTKscEx4/fRW374\nOnaQinHRtKBJ5afzEGUYQPsd093fV7ZxzPtxerH4VVy05sqQkNB3S+cNlu5c2De4\nJ9wiFSnzifUGnm8Ih7IlSZq2RUHKKYez+NOraRuzfzYi2ejnsoCz36prMGFX/h/x\n/md8JiakTGovnut54NNVH1M5aXka+wemv5r9VCcNDRXcfKwAH05q5QdPME+nFEGZ\nG8vx+sGOEK/ra4cQIa7oV37haTpUDhf9mYxI4oJ5ec5XNLsH724G/FnMD3IVUNpc\nTQIDAQAB\n-----END PUBLIC KEY-----",
+            "out": {
+                "ok": true,
+                "oid": "1.2.840.113549.1.1.1",
+                "key_id_hex": "04303448924f0fd643aab96d7d42a234bfa2ed09",
+                "key_id64_hex": "4d42a234bfa2ed09",
+                "public_key_class": "RSAPublicKey",
+                "der_hex": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100b0b690fe604770852b3cb9d17c0b7eb5f74b73c276a2ad2646abb70172367717c2a2fed4f075a41052f8587d147eb429005dc89144cab1c131e3f7d15b7ef83a76908a71d1b4a049e5a7f310651840fb1dd3dddf57b671ccfb717ab1f8555cb4e6ca9090d0774be70d96ee5cd837b827dc221529f389f5069e6f0887b225499ab64541ca2987b3f8d3ab691bb37f3622d9e8e7b280b3dfaa6b306157fe1ff1fe677c2626a44c6a2f9eeb79e0d3551f533969791afb07a6bf9afd54270d0d15dc7cac001f4e6ae5074f304fa71441991bcbf1fac18e10afeb6b871021aee8577ee1693a540e17fd998c48e2827979ce5734bb07ef6e06fc59cc0f721550da5c4d0203010001",
+                "modulus": "22307968512075921632608987369225066400940558628656869896385029523588371921945428261268054546292162122871725103944255513522440851530082141852889511533177885170782781989601055861010344600110426501919508916880767363979271899478776645909448164267238822298398595176862506446818017157105420463544052539726324186972681203630560402286973516943647454683598187938296684760185632153665626902383963639407109150262719221275041452941447135109299672203338847929848048437261605703031705253479107642612112597595309833936222604719132926368417134387983087893442124844737414767120558536968447723928670579682708265265859188543658670054477",
+                "public_exponent": "65537"
+            }
+        },
+        {
+            "id": "sig-ecdsa-canonical",
+            "ability": "crypto.signatures",
+            "op": "signature_decode",
+            "algo_oid": "1.2.840.10045.4.3.2",
+            "sig_hex": "300c0204075bcd1502043ade68b1",
+            "out": {
+                "ok": true,
+                "class": "ECSignature",
+                "bit_string_hex": "300c0204075bcd1502043ade68b1",
+                "r": "123456789",
+                "s": "987654321"
+            }
+        },
+        {
+            "id": "sig-ecdsa-err-trailing-bytes",
+            "ability": "crypto.signatures",
+            "op": "signature_decode",
+            "algo_oid": "1.2.840.10045.4.3.2",
+            "sig_hex": "300c0204075bcd1502043ade68b100",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "ECDSA-Sig-Value must not carry trailing data."
+                }
+            }
+        },
+        {
+            "id": "sig-ed25519-valid-len",
+            "ability": "crypto.signatures",
+            "op": "signature_decode",
+            "algo_oid": "1.3.101.112",
+            "sig_hex": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+            "out": {
+                "ok": true,
+                "class": "Ed25519Signature",
+                "bit_string_hex": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+            }
+        },
+        {
+            "id": "sig-ed25519-err-short",
+            "ability": "crypto.signatures",
+            "op": "signature_decode",
+            "algo_oid": "1.3.101.112",
+            "sig_hex": "ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "DecodeException",
+                    "message": "Ed25519 signature must be 64 octets."
+                }
+            }
+        },
+        {
+            "id": "sig-ed448-valid-len",
+            "ability": "crypto.signatures",
+            "op": "signature_decode",
+            "algo_oid": "1.3.101.113",
+            "sig_hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+            "out": {
+                "ok": true,
+                "class": "Ed448Signature",
+                "bit_string_hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+            }
+        }
+    ]
+}
