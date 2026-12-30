@@ -3,6 +3,7 @@
 package x509
 
 import (
+	"crypto"
 	"crypto/sha256"
 	"fmt"
 	"slices"
@@ -29,7 +30,7 @@ const (
 )
 
 // DefaultAllowedSignatureAlgorithms matches upstream
-// PathValidationConfig::DEFAULT_ALLOWED_SIGNATURE_ALGORITHMS (excludes MD2/MD4/MD5/PSS).
+// PathValidationConfig::DEFAULT_ALLOWED_SIGNATURE_ALGORITHMS (excludes MD2/MD4/MD5).
 var DefaultAllowedSignatureAlgorithms = []string{
 	cryptotypes.OIDSHA1WithRSAEncryption,
 	cryptotypes.OIDSHA224WithRSAEncryption,
@@ -43,9 +44,13 @@ var DefaultAllowedSignatureAlgorithms = []string{
 	cryptotypes.OIDECDSAWithSHA512,
 	cryptotypes.OIDEd25519,
 	cryptotypes.OIDEd448,
+	cryptotypes.OIDRSASSAPSSEncryption,
+	cryptotypes.OIDMLDSA44,
+	cryptotypes.OIDMLDSA65,
+	cryptotypes.OIDMLDSA87,
 }
 
-// HardenedAllowedSignatureAlgorithms excludes SHA-1 in addition to MD2/MD4/MD5/PSS.
+// HardenedAllowedSignatureAlgorithms excludes SHA-1 in addition to MD2/MD4/MD5.
 var HardenedAllowedSignatureAlgorithms = []string{
 	cryptotypes.OIDSHA224WithRSAEncryption,
 	cryptotypes.OIDSHA256WithRSAEncryption,
@@ -57,6 +62,10 @@ var HardenedAllowedSignatureAlgorithms = []string{
 	cryptotypes.OIDECDSAWithSHA512,
 	cryptotypes.OIDEd25519,
 	cryptotypes.OIDEd448,
+	cryptotypes.OIDRSASSAPSSEncryption,
+	cryptotypes.OIDMLDSA44,
+	cryptotypes.OIDMLDSA65,
+	cryptotypes.OIDMLDSA87,
 }
 
 var processedCertExtensions = []string{
@@ -751,8 +760,14 @@ func checkSignaturePolicy(algo *cryptotypes.AlgorithmIdentifier, issuerPub *cryp
 	if !slices.Contains(cfg.AllowedSignatureAlgorithms(), algo.OID()) {
 		return fmt.Errorf("%w: signature algorithm %s is not allowed", ErrPathValidation, algo.Name())
 	}
+	if algo.OID() == cryptotypes.OIDRSASSAPSSEncryption {
+		params, err := algo.PSSParameters()
+		if err != nil || params.Hash == crypto.SHA1 && !slices.Contains(cfg.AllowedSignatureAlgorithms(), cryptotypes.OIDSHA1WithRSAEncryption) {
+			return fmt.Errorf("%w: invalid or disallowed RSASSA-PSS parameters", ErrPathValidation)
+		}
+	}
 	switch issuerPub.AlgorithmIdentifier().OID() {
-	case cryptotypes.OIDRSAEncryption:
+	case cryptotypes.OIDRSAEncryption, cryptotypes.OIDRSASSAPSSEncryption:
 		rk, err := issuerPub.RSAPublicKey()
 		if err != nil {
 			return fmt.Errorf("%w: failed to read issuer RSA public key: %v", ErrPathValidation, err)

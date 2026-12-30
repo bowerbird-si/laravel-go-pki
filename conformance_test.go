@@ -1352,6 +1352,14 @@ func TestConformanceModern(t *testing.T) {
 					t.Fatalf("match = %t, %v, want %v", got, err, out)
 				}
 			case "pss_verify":
+				path, err := x509.NewCertificationPath(cert)
+				if err != nil {
+					t.Fatal(err)
+				}
+				cfg := x509.HardenedPathValidationConfig().WithDateTime(cert.TBSCertificate().Validity().NotBefore.Value())
+				if _, err := path.Validate(cfg, nil); err != nil {
+					t.Fatal(err)
+				}
 				got, err := cert.Verify(cert.TBSCertificate().SubjectPublicKeyInfo(), nil)
 				if err != nil || !boolField(out, "ok") || got != boolField(out, "verified") {
 					t.Fatalf("verify = %t, %v, want %v", got, err, out)

@@ -163,7 +163,7 @@ func (p *PublicKeyInfo) KeyIdentifier64() []byte {
 
 // RSAPublicKey parses the embedded PKCS#1 RSAPublicKey.
 func (p *PublicKeyInfo) RSAPublicKey() (*RSAPublicKey, error) {
-	if p.algo.OID() != OIDRSAEncryption {
+	if p.algo.OID() != OIDRSAEncryption && p.algo.OID() != OIDRSASSAPSSEncryption {
 		return nil, fmt.Errorf("%w: expected rsaEncryption, got %s", ErrInvalidKey, p.algo.Name())
 	}
 	if p.bits.UnusedBits() != 0 {
@@ -669,6 +669,12 @@ func (p *PrivateKeyInfo) PublicKeyInfo() (*PublicKeyInfo, error) {
 		return NewPublicKeyInfo(p.algo, p.publicKey)
 	}
 	switch p.algo.OID() {
+	case OIDRSASSAPSSEncryption:
+		priv, err := stdx509.ParsePKCS1PrivateKey(p.keyData)
+		if err != nil {
+			return nil, ErrInvalidKey
+		}
+		return NewPublicKeyInfo(p.algo, asn1.NewBitString(stdx509.MarshalPKCS1PublicKey(&priv.PublicKey), 0))
 	case OIDX25519:
 		seed, err := unwrapRFC8410PrivateKey(p.keyData, 32)
 		if err != nil {

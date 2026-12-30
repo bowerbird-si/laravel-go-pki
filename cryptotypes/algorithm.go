@@ -638,6 +638,8 @@ func (a *AlgorithmIdentifier) IsSignatureAlgorithm() bool {
 		return false
 	}
 	switch a.oid {
+	case OIDRSASSAPSSEncryption:
+		return true
 	case OIDMD2WithRSAEncryption, OIDMD4WithRSAEncryption, OIDMD5WithRSAEncryption,
 		OIDSHA1WithRSAEncryption, OIDSHA224WithRSAEncryption, OIDSHA256WithRSAEncryption,
 		OIDSHA384WithRSAEncryption, OIDSHA512WithRSAEncryption,

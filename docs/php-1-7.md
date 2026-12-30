@@ -14,7 +14,7 @@ PBKDF2 accepts HMAC with SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512. To bound d
 
 Use `cryptotypes.NewMLDSAPrivateKey` with a 32-byte seed and the ML-DSA-44, 65 or 87 identifier. The implementation uses Go 1.27’s `crypto/mldsa`. Both ports use the RFC 9881 seed form supported by both backends. Algorithm parameters must be absent, including on keys where PHP tolerates deprecated parameters. Expanded and combined private keys cannot be used for signing or derivation.
 
-Use `AlgorithmIdentifier.PSSParameters` to inspect RSA-PSS parameters. Verification requires MGF1 with the message hash, trailer field 1 and 1 to 16,384 salt bytes. An omitted salt field defaults to 20 bytes. Go interprets zero as automatic detection, so both ports reject explicit zero. PSS key restrictions apply to the hash and minimum salt length. PSS signing is outside this API.
+Use `AlgorithmIdentifier.PSSParameters` to inspect RSA-PSS parameters. Verification requires MGF1 with the message hash, trailer field 1 and 1 to 16,384 salt bytes. An omitted salt field defaults to 20 bytes. Go interprets zero as automatic detection, so both ports reject explicit zero. PSS key restrictions apply to the hash and minimum salt length. PSS signing is outside this API. Both path presets allow ML-DSA and RSA-PSS. PSS with SHA-1 also requires SHA-1 with RSA in the allowlist, so the hardened preset refuses it.
 
 ## Validate a certificate
 
