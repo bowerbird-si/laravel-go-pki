@@ -20,7 +20,7 @@ import (
 )
 
 // Package installs PKI parsing and X.509 certification-path validation services
-// into a Laravel for Go v0.3.0 application.
+// into a Laravel for Go v0.7.0 application.
 type Package struct {
 	configure []func(*Config)
 }

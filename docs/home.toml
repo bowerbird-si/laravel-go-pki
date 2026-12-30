@@ -1,6 +1,6 @@
 tagline = "ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and path validation for Go and Laravel for Go."
 lead = "Go port of spomky-labs/pki-framework 1.6.4. Ships a framework-free core module (asn1, pem, cryptotypes, x501, x509) with bounded untrusted-input parsing, RFC 5280 path validation, RFC 5755 attribute certificates, and a Laravel for Go adapter. Verified against 204 PHP-generated fixtures."
-install = "go get github.com/bowerbird-si/laravel-go-pki"
+install = "go get github.com/bowerbird-si/laravel-go-pki@v0.1.0"
 
 [[feature]]
 title = "Strict ASN.1 DER and RFC 7468 PEM"
@@ -24,7 +24,7 @@ text = "Creates, signs, parses, and validates v2 attribute certificates against 
 
 [[feature]]
 title = "Verified against 204 PHP fixtures"
-text = "39 covered abilities plus 1 strict-DER hardening match spomky-labs/pki-framework 1.6.4 fixtures on byte-identical DER, decoded structures, and validation outcomes."
+text = "38 abilities match PHP 1.6.4. Two differ by design. DER requires definite lengths and CSR extensions need an explicit allowlist."
 
 [[example]]
 title = "Validate a certificate chain"

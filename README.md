@@ -1,7 +1,7 @@
 # laravel-go-pki
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-pki/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-pki/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-pki/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20204%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-pki/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-pki/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-pki) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-pki/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20204%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Go port of [`spomky-labs/pki-framework`](https://github.com/Spomky-Labs/pki-framework): ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and certification-path validation.
@@ -9,12 +9,12 @@ Go port of [`spomky-labs/pki-framework`](https://github.com/Spomky-Labs/pki-fram
 It aims to produce the same output as the PHP package on Laravel for Go, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
+**Status** Alpha (v0.1.0).
 
 ## Quick start
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-pki
+go get github.com/bowerbird-si/laravel-go-pki@v0.1.0
 ```
 
 ```go
@@ -84,7 +84,7 @@ Follows [spomky-labs/pki-framework](https://github.com/Spomky-Labs/pki-framework
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 40 | 39 | 1 | 0 | 204 | 2026-12-16 |
+| full | 40 | 38 | 2 | 0 | 204 | 2026-12-16 |
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-pki/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
@@ -92,7 +92,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 ## Differences from PHP
 
 - **BER indefinite-length encodings (`asn1.indefinite_length`):** rejected (`0x80` returns `asn1.ErrDecode`) across all DER decoders as strict-DER security hardening.
-- **Explicit CSR extension allowlist:** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 9 CA-privilege OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
+- **Explicit CSR extension allowlist (`x509.tbs_from_csr`):** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 9 CA-privilege OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
 - **Hardened validation preset:** `x509.HardenedPathValidationConfig()` (default in `laravelpki`) rejects SHA-1, RSA keys smaller than 2048 bits, and EC keys smaller than 224 bits; `x509.DefaultPathValidationConfig()` matches upstream PHP fixture defaults.
 - **No CRL parser or OCSP client:** matching `spomky-labs/pki-framework` 1.6.4, CRL distribution point extensions are parsed and encoded, while revocation checking remains the application's responsibility.
 
@@ -107,11 +107,11 @@ See the [guide](https://oss.bowerbird.si/go-pki/docs/) for configuration options
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-pki` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-pki` | `go.laravel.com` v0.7.0 | v0.7.0 | v0.7.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-40 tests · 204 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
+41 tests · 204 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

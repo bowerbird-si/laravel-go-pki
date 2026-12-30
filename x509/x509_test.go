@@ -250,6 +250,19 @@ func TestCSRAndForbiddenExtensionGuard(t *testing.T) {
 	val := NewValidity(now, now.Add(time.Hour))
 	issuerDN := mustDN(t, "CN=Example CA")
 
+	for _, allowed := range [][]string{nil, {}} {
+		tbs, err := TBSCertificateFromCSR(csr, issuerDN, val, allowed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := tbs.Extensions().SubjectAlternativeName(); ok {
+			t.Fatal("copied SAN without an explicit allowlist")
+		}
+		if _, ok := tbs.Extensions().SubjectKeyIdentifier(); !ok {
+			t.Fatal("missing derived subject key identifier")
+		}
+	}
+
 	// Passing a forbidden extension in allowlist must error
 	if _, err := TBSCertificateFromCSR(csr, issuerDN, val, []string{OIDExtBasicConstraints}); !errors.Is(err, ErrForbiddenExtension) {
 		t.Fatalf("expected ErrForbiddenExtension, got %v", err)

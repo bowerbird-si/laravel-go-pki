@@ -420,7 +420,8 @@ tests = [
 [[ability]]
 id = "x509.tbs_from_csr"
 upstream = "X509\\Certificate\\TBSCertificate::fromCSR (9 forbidden extensions, explicit allowlist, unknown critical drop, auto SKI)"
-status = "covered"
+status = "diverged"
+reason = "The issuer must explicitly select which requested extensions to copy. PHP accepts eligible extensions when the list is null."
 core = true
 tests = [
   "conformance_test.go::TestConformanceX509CSRAndAC/tbs-from-csr-allow-san",

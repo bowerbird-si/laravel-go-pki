@@ -1,7 +1,6 @@
 package pki_test
 
 import (
-	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -9,7 +8,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -67,6 +66,29 @@ func strSliceField(m map[string]any, key string) []string {
 		}
 	}
 	return out
+}
+
+func checkFixtureExtensions(t *testing.T, exts *x509.Extensions, out map[string]any) {
+	t.Helper()
+	want := out["extensions"].([]any)
+	got := exts.All()
+	if len(got) != len(want) {
+		t.Fatalf("got %d extensions, want %d", len(got), len(want))
+	}
+	for i, ext := range got {
+		entry := want[i].(map[string]any)
+		if ext.OID() != strField(entry, "oid") || ext.Critical() != boolField(entry, "critical") {
+			t.Fatalf("extension %d: got %s critical=%t, want %v", i, ext.OID(), ext.Critical(), entry)
+		}
+	}
+}
+
+func checkFixtureValidity(t *testing.T, start, end time.Time, out map[string]any) {
+	t.Helper()
+	if !start.Equal(parseFixtureTime(t, strField(out, "not_before"))) ||
+		!end.Equal(parseFixtureTime(t, strField(out, "not_after"))) {
+		t.Fatalf("unexpected validity period %v to %v", start, end)
+	}
 }
 
 func decodeHex(t *testing.T, h string) []byte {
@@ -860,6 +882,8 @@ func TestConformanceX509CertExt(t *testing.T) {
 				if hex.EncodeToString(tbs.SubjectPublicKeyInfo().KeyIdentifier()) != strField(out, "spki_key_id_hex") {
 					t.Fatalf("case %s: spki key id mismatch", id)
 				}
+				checkFixtureValidity(t, tbs.Validity().NotBefore.Value(), tbs.Validity().NotAfter.Value(), out)
+				checkFixtureExtensions(t, tbs.Extensions(), out)
 				self, _ := cert.IsSelfIssued()
 				if self != boolField(out, "is_self_issued") {
 					t.Fatalf("case %s: is_self_issued = %v, want %v", id, self, boolField(out, "is_self_issued"))
@@ -998,6 +1022,11 @@ func TestConformanceX509CSRAndAC(t *testing.T) {
 				if err != nil {
 					t.Fatalf("case %s: CSR parse: %v", id, err)
 				}
+				checkFixtureExtensions(t, csr.Info().ExtensionRequest(), out)
+				if csr.Info().Version() != intField(out, "version") || csr.SignatureAlgorithm().OID() != strField(out, "signature_algo_oid") ||
+					hex.EncodeToString(csr.Info().SubjectPublicKeyInfo().KeyIdentifier()) != strField(out, "spki_key_id_hex") {
+					t.Fatal("CSR version, signature algorithm or key identifier differs")
+				}
 				if csr.Info().Subject().String() != strField(out, "subject") {
 					t.Fatalf("case %s: subject = %q, want %q", id, csr.Info().Subject().String(), strField(out, "subject"))
 				}
@@ -1081,6 +1110,11 @@ func TestConformanceX509CSRAndAC(t *testing.T) {
 				ac, err := x509.AttributeCertificateFromPEM(p)
 				if err != nil {
 					t.Fatalf("case %s: AC parse: %v", id, err)
+				}
+				checkFixtureValidity(t, ac.Info().Validity().NotBefore, ac.Info().Validity().NotAfter, out)
+				checkFixtureExtensions(t, ac.Info().Extensions(), out)
+				if ac.Info().Version() != intField(out, "version") || ac.SignatureAlgorithm().OID() != strField(out, "signature_algo_oid") {
+					t.Fatal("attribute certificate version or signature algorithm differs")
 				}
 				if ac.Info().SerialNumber().String() != strField(out, "serial") {
 					t.Fatalf("case %s: serial mismatch", id)
@@ -1253,16 +1287,15 @@ func TestConformanceX509Path(t *testing.T) {
 				if err != nil {
 					t.Fatalf("case %s: unexpected validation error: %v", id, err)
 				}
-				if wantPolicies := strSliceField(out, "policy_oids"); len(wantPolicies) > 0 {
-					gotPols := make([]string, 0, len(res.Policies()))
-					for _, p := range res.Policies() {
-						gotPols = append(gotPols, p.OID)
-					}
-					sort.Strings(gotPols)
-					sort.Strings(wantPolicies)
-					if !bytes.Equal([]byte(strings.Join(gotPols, ",")), []byte(strings.Join(wantPolicies, ","))) {
-						t.Fatalf("case %s: policies = %v, want %v", id, gotPols, wantPolicies)
-					}
+				if got := res.Certificate().TBSCertificate().SerialNumber().String(); got != strField(out, "leaf_serial") {
+					t.Fatalf("leaf serial = %s, want %s", got, strField(out, "leaf_serial"))
+				}
+				var policies []string
+				for _, policy := range res.Policies() {
+					policies = append(policies, policy.OID)
+				}
+				if want := strSliceField(out, "policies"); !slices.Equal(policies, want) {
+					t.Fatalf("policies = %v, want %v", policies, want)
 				}
 
 			default:

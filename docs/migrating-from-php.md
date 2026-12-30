@@ -74,7 +74,7 @@ res, err := pki.ValidateTarget(leaf, trustAnchors, intermediates, cfg)
 
 ## Deliberate differences and migration traps
 
-39 of 40 upstream abilities are `covered` and 1 (`asn1.indefinite_length`) is deliberately `diverged` at parity level `full` in [`parity.toml`](../parity.toml):
+38 of 40 abilities are `covered`. Two (`asn1.indefinite_length` and `x509.tbs_from_csr`) are `diverged` at parity level `full` in [`parity.toml`](../parity.toml):
 
 - **BER indefinite-length encoding (`asn1.indefinite_length` — `diverged`):** `spomky-labs/pki-framework` 1.6.4 accepts BER indefinite lengths (`0x80` + `EOC`) in `ASN1\Element::fromDER()`. `laravel-go-pki` rejects `0x80` across all DER decoders (`asn1.ErrDecode`) as strict-DER security hardening. Convert BER inputs to canonical definite-length DER before decoding.
 - **`TBSCertificateFromCSR` requires an explicit extension allowlist:** pass `nil` to copy no requested extensions from an untrusted CSR, or pass specific non-forbidden OIDs (for example `[]string{x509.OIDExtSubjectAltName}`). Requesting any OID in `x509.ForbiddenCSRExtensions` returns `x509.ErrForbiddenExtension`.
@@ -82,3 +82,9 @@ res, err := pki.ValidateTarget(leaf, trustAnchors, intermediates, cfg)
 - **Explicit errors instead of exceptions:** methods return `(T, error)` instead of throwing. Match categories with `errors.Is`.
 - **Arbitrary-precision integers:** `brick/math` is replaced by Go's standard `math/big`.
 - **No CRL parser or OCSP client:** upstream `spomky-labs/pki-framework` 1.6.4 implements CRL extensions (`CRLDistributionPoints`, `FreshestCRL`, `NoRevocationAvailable`) but no CRL parsing or revocation checking. Applications that require revocation status must add their own CRL or OCSP check.
+
+## Version scope
+
+The alpha targets PHP 1.6.4. PHP 1.7.0 adds APIs such as hostname matching and password-encrypted private keys. Its Ed25519 and Ed448 private key conversions also differ from the 1.6.4 fixtures.
+
+Attribute certificate values use the general X.501 attribute and ASN.1 APIs. There are no separate PHP-style classes for role, group or service authentication values.

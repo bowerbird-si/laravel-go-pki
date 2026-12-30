@@ -2,7 +2,7 @@
 
 ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and certification-path validation.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/63894dadada265804e8eafbf568500f4962ae773/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/01971d3af8faa5b8640f001c40e07d41840d1799/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 

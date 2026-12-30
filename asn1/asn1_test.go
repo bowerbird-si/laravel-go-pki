@@ -428,3 +428,23 @@ func TestRealRoundTrip(t *testing.T) {
 		t.Fatalf("decoded +INF = %v", fvInf)
 	}
 }
+
+func TestDecodeLimitsIndependently(t *testing.T) {
+	// SEQUENCE { SEQUENCE { NULL } }
+	der := []byte{0x30, 4, 0x30, 2, 5, 0}
+	for _, tc := range []struct {
+		limits Limits
+		want   error
+	}{
+		{Limits{MaxNestingDepth: 2}, ErrDepthLimit},
+		{Limits{MaxElements: 2}, ErrElementLimit},
+		{Limits{MaxLength: 5}, ErrLengthLimit},
+		{Limits{MaxNestingDepth: 3, MaxElements: 3, MaxLength: 6}, nil},
+		{Limits{MaxNestingDepth: -1, MaxElements: -1, MaxLength: -1}, nil},
+		{Limits{MaxNestingDepth: math.MaxInt, MaxElements: math.MaxInt, MaxLength: math.MaxInt}, nil},
+	} {
+		if _, err := FromDERExactWithLimits(der, tc.limits); !errors.Is(err, tc.want) {
+			t.Errorf("limits %+v: got %v, want %v", tc.limits, err, tc.want)
+		}
+	}
+}

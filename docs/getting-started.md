@@ -5,14 +5,14 @@ Install laravel-go-pki, validate a synthetic certificate chain with the core pac
 ## Prerequisites
 
 - Go 1.27 or newer (`go version`).
-- For the `laravelpki` adapter, a Laravel for Go `v0.3.0` application. The core packages (`asn1`, `pem`, `cryptotypes`, `x501`, `x509`, and the root facade) do not import `go.laravel.com`.
+- For the `laravelpki` adapter, a Laravel for Go `v0.7.0` application. The core packages (`asn1`, `pem`, `cryptotypes`, `x501`, `x509`, and the root facade) do not import `go.laravel.com`.
 
 ## Installation
 
 Add the module to your Go workspace:
 
 ```shellscript
-go get github.com/bowerbird-si/laravel-go-pki
+go get github.com/bowerbird-si/laravel-go-pki@v0.1.0
 ```
 
 ## Quick start (framework-free core)

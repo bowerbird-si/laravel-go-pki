@@ -6,6 +6,11 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
 ### Added
 
-- The package scaffold.
+- Encode and decode ASN.1 DER, PEM, keys and X.501 names.
+- Issue and verify X.509 certificates, signing requests and attribute certificates.
+- Validate certificate paths with explicit trust anchors.
+- Register the framework-free implementation with Laravel 0.7.

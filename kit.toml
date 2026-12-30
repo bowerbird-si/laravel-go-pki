@@ -2,8 +2,8 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.3.27"
-commit = "63894dadada265804e8eafbf568500f4962ae773"
+version = "0.3.32"
+commit = "01971d3af8faa5b8640f001c40e07d41840d1799"
 
 [package]
 name = "laravel-go-pki"
@@ -11,7 +11,7 @@ slug = "go-pki"
 language = "go"
 kind = "port"
 description = "Go port of spomky-labs/pki-framework: ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and certification-path validation. Community package, not affiliated with Laravel."
-status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
+status = "alpha"
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
 security_sensitive = true
@@ -30,7 +30,7 @@ scorecard_badge = false         # true once an OpenSSF Scorecard report is publi
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
 run_examples = []               # examples to run, not just build
-test_386_exclude = ["./laravelpki/..."]  # go.laravel.com@v0.3.0/pagination overflows 32-bit int
+test_386_exclude = ["./laravelpki/..."]  # go.laravel.com@v0.7.0/pagination uses math.MaxUint32 as int
 
 [ci.env]
 # TEST_DATABASE_URL = "{postgres_url}"

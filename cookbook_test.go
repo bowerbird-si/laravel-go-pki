@@ -105,6 +105,10 @@ func TestCookbookTwoTierCAAndLeaf(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if _, err := x509.BuildAllPathsToTarget(rootCert, x509.NewCertificateBundle(leafCert), x509.NewCertificateBundle(rootCert)); !errors.Is(err, x509.ErrPathBuilding) {
+		t.Fatalf("expected no path to the unrelated anchor, got %v", err)
+	}
+
 	res, err := pki.ValidateTarget(
 		leafCert,
 		x509.NewCertificateBundle(rootCert),
