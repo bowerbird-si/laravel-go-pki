@@ -45,15 +45,17 @@ func (n *policyNode) remove() {
 	n.parent = nil
 }
 
+type policyWork struct{ steps, nodes int }
 type policyTree struct {
-	root      *policyNode
-	nodeCount int
-	steps     int
+	root *policyNode
+
+	*policyWork
 }
 
-func newInitialPolicyTree() *policyTree {
+func initialPolicyTree(work *policyWork) *policyTree {
+	work.nodes++
 	root := newPolicyNode(OIDAnyPolicy, nil, []string{OIDAnyPolicy})
-	return &policyTree{root: root, nodeCount: 1}
+	return &policyTree{root: root, policyWork: work}
 }
 
 func (t *policyTree) step(n int) error {
@@ -65,12 +67,13 @@ func (t *policyTree) step(n int) error {
 }
 
 func (t *policyTree) addChild(parent, child *policyNode) error {
-	if t.nodeCount >= MaxPolicyNodes {
+	if t.nodes >= MaxPolicyNodes {
 		return fmt.Errorf("%w: policy tree exceeded maximum nodes (%d)", ErrPathValidation, MaxPolicyNodes)
 	}
 	child.parent = parent
 	parent.children = append(parent.children, child)
-	t.nodeCount++
+
+	t.nodes++
 	return nil
 }
 
@@ -118,11 +121,10 @@ func (t *policyTree) prune(maxDepth int) int {
 	}
 	if !pruneRec(t.root, 0) {
 		t.root = nil
-		t.nodeCount = 0
+
 		return 0
 	}
-	t.nodeCount = countNodes(t.root)
-	return t.nodeCount
+	return countNodes(t.root)
 }
 
 func countNodes(n *policyNode) int {

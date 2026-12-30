@@ -113,7 +113,7 @@ See the [guide](https://oss.bowerbird.si/go-pki/docs/) for configuration options
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-52 tests · 224 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
+54 tests · 224 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

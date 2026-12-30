@@ -24,6 +24,10 @@ Both ports represent some attribute values as generic X.501 or ASN.1 values. Lik
 
 ## Input limits and evaluation time
 
-The Laravel adapter accepts up to 100 peer certificates including the leaf. Set `PKI_MAX_CERTIFICATES` to change this limit. OID and relative OID content is limited to 1,024 bytes. Decimal REAL text is limited to 256 bytes. RSA verification accepts at most 8,192 modulus bits and odd public exponents from 3 through 2,147,483,647.
+The Laravel adapter accepts up to 100 peer certificates including the leaf. Set `PKI_MAX_CERTIFICATES` to change this limit. The configured trust store has a separate limit of 4,096 certificates (`PKI_MAX_TRUST_ANCHORS`). The adapter tries candidate paths shortest first, sharing 256 signature checks, 65,536 same-type name comparisons weighted by directory depth, 5,000 policy nodes and 262,144 policy steps across the call. If all paths fail, it reports the first error.
+
+PHP accepts an empty CSR `extensionRequest`. This port requires at least one extension when the attribute is present, in keeping with the ASN.1 size constraint on Extensions. Omit the attribute to request none.
+
+OID and relative OID content is limited to 1,024 bytes. Decimal REAL text is limited to 256 bytes. RSA verification accepts at most 8,192 modulus bits and odd public exponents from 3 through 2,147,483,647.
 
 Rust verifies secp256k1 ECDSA signatures. The Go backend does not support this curve. Both ports evaluate certificate paths at validation time unless a time is supplied. Attribute certificate validation uses one evaluation time for both paths and requires a holder identifier even when checking an object digest.

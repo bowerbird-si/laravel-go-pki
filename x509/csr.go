@@ -119,7 +119,7 @@ func (i *CertificationRequestInfo) Attributes() []*x501.Attribute { return slice
 // WithExtensionRequest returns a copy carrying a PKCS#9 extensionRequest attribute.
 func (i *CertificationRequestInfo) WithExtensionRequest(exts *Extensions) (*CertificationRequestInfo, error) {
 	if exts == nil || exts.Len() == 0 {
-		return nil, ErrInvalidCSR
+		return nil, fmt.Errorf("%w: extensionRequest requires at least one extension", ErrInvalidCSR)
 	}
 	extSeq, err := exts.ToASN1()
 	if err != nil {
@@ -153,19 +153,19 @@ func (i *CertificationRequestInfo) ExtensionRequest() (*Extensions, error) {
 			continue
 		}
 		if exts != nil || len(a.Values()) != 1 {
-			return nil, ErrInvalidCSR
+			return nil, fmt.Errorf("%w: expected one extensionRequest with one value", ErrInvalidCSR)
 		}
 		first, err := a.First()
 		if err != nil {
-			return nil, ErrInvalidCSR
+			return nil, fmt.Errorf("%w: missing extensionRequest value", ErrInvalidCSR)
 		}
 		seq, err := asn1.Wrap(first.Element()).AsSequence()
 		if err != nil {
-			return nil, ErrInvalidCSR
+			return nil, fmt.Errorf("%w: extensionRequest value must be a sequence", ErrInvalidCSR)
 		}
 		exts, err = ExtensionsFromASN1(seq)
 		if err != nil || exts.Len() == 0 {
-			return nil, ErrInvalidCSR
+			return nil, fmt.Errorf("%w: invalid or empty extensionRequest sequence", ErrInvalidCSR)
 		}
 	}
 	return exts, nil

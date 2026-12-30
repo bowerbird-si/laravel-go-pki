@@ -3,6 +3,7 @@
 package x509
 
 import (
+	"cmp"
 	"crypto"
 	"crypto/sha256"
 	"fmt"
@@ -322,14 +323,8 @@ func BuildAllPathsToTarget(target *Certificate, trustAnchors, intermediates *Cer
 	if target == nil || trustAnchors == nil || trustAnchors.Len() == 0 {
 		return nil, fmt.Errorf("%w: target and trust anchors are required", ErrPathBuilding)
 	}
-	anchors, err := indexIssuers(trustAnchors)
-	if err != nil {
-		return nil, err
-	}
-	candidates, err := indexIssuers(intermediates)
-	if err != nil {
-		return nil, err
-	}
+	anchors := indexIssuers(trustAnchors)
+	candidates := indexIssuers(intermediates)
 	start, err := indexCert(target)
 	if err != nil {
 		return nil, err
@@ -431,10 +426,10 @@ type issuerIndex struct {
 	keys  map[string]nameIndex
 }
 
-func indexIssuers(b *CertificateBundle) (issuerIndex, error) {
+func indexIssuers(b *CertificateBundle) issuerIndex {
 	index := issuerIndex{nameIndex{}, map[string]nameIndex{}}
 	if b == nil {
-		return index, nil
+		return index
 	}
 	add := func(id string, e *indexedCert) {
 		if index.keys[id] == nil {
@@ -449,7 +444,7 @@ func indexIssuers(b *CertificateBundle) (issuerIndex, error) {
 	for _, cert := range b.All() {
 		e, err := indexCert(cert)
 		if err != nil {
-			return index, err
+			continue
 		}
 		index.names[e.subject] = append(index.names[e.subject], e)
 		t := cert.TBSCertificate()
@@ -465,7 +460,7 @@ func indexIssuers(b *CertificateBundle) (issuerIndex, error) {
 	for _, item := range declared {
 		add(item.id, item.e)
 	}
-	return index, nil
+	return index
 }
 func (index issuerIndex) find(cur *indexedCert) []*indexedCert {
 	if aki, ok := cur.cert.TBSCertificate().Extensions().AuthorityKeyIdentifier(); ok && aki.HasKeyID() {
@@ -491,10 +486,49 @@ func (p *CertificationPath) TrustAnchorCertificate() *Certificate {
 	return p.certs[0]
 }
 
+const maxSignatureChecks = 256
+
+type validationBudget struct {
+	signatures, comparisons int
+	policy                  policyWork
+}
+
+// ValidatePathsToTarget tries candidate paths shortest first with one evaluation
+// time and work budget. If all fail it returns the first validation error.
+func ValidatePathsToTarget(target *Certificate, anchors, intermediates *CertificateBundle, cfg *PathValidationConfig, engine cryptotypes.Crypto) (*PathValidationResult, error) {
+	paths, err := BuildAllPathsToTarget(target, anchors, intermediates)
+	if err != nil {
+		return nil, err
+	}
+	slices.SortStableFunc(paths, func(a, b *CertificationPath) int { return cmp.Compare(a.Len(), b.Len()) })
+	if cfg == nil {
+		cfg = DefaultPathValidationConfig()
+	}
+	cfg = cfg.WithDateTime(cfg.DateTime())
+	var budget validationBudget
+	var first error
+	for _, path := range paths {
+		result, err := path.validate(cfg, engine, &budget)
+		if err == nil {
+			return result, nil
+		}
+		if first == nil {
+			first = err
+		}
+		if budget.signatures >= maxSignatureChecks || budget.comparisons > MaxNameConstraintComparisons || budget.policy.steps > MaxPolicySteps || budget.policy.nodes >= MaxPolicyNodes {
+			break
+		}
+	}
+	return nil, first
+}
+
 // Validate runs RFC 5280 §6.1 certification path validation against cfg.
 //
 // PHP equivalent: CertificationPath::validate() / PathValidator::validate().
 func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotypes.Crypto) (*PathValidationResult, error) {
+	return p.validate(cfg, engine, &validationBudget{})
+}
+func (p *CertificationPath) validate(cfg *PathValidationConfig, engine cryptotypes.Crypto, budget *validationBudget) (*PathValidationResult, error) {
 	if p == nil || len(p.certs) == 0 {
 		return nil, fmt.Errorf("%w: no certificates in path", ErrPathValidation)
 	}
@@ -523,7 +557,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 	n := len(certs)
 	state := &validatorState{
 		pathLen:          n,
-		tree:             newInitialPolicyTree(),
+		tree:             initialPolicyTree(&budget.policy),
 		explicitPolicy:   n + 1,
 		inhibitAnyPolicy: n + 1,
 		policyMapping:    n + 1,
@@ -598,7 +632,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 			}
 		}
 	}
-	ncComparisons := 0
+
 	for i, cert := range certs {
 		depth := i + 1
 		isFinal := depth == n
@@ -606,6 +640,10 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		// §6.1.3(a)(1): verify signature algorithm policy, issuer key strength, and signature.
 		if err := checkSignaturePolicy(cert.SignatureAlgorithm(), state.workingPublicKey, cfg); err != nil {
 			return nil, err
+		}
+		budget.signatures++
+		if budget.signatures > maxSignatureChecks {
+			return nil, fmt.Errorf("%w: signature check limit exceeded", ErrPathValidation)
 		}
 		validSig, err := cert.Verify(state.workingPublicKey, engine)
 		if err != nil {
@@ -643,7 +681,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 			if err != nil {
 				return nil, err
 			}
-			if err := countNameConstraintWork(&ncComparisons, state.permittedSubtrees, state.excludedSubtrees, names); err != nil {
+			if err := countNameConstraintWork(&budget.comparisons, state.permittedSubtrees, state.excludedSubtrees, names); err != nil {
 				return nil, err
 			}
 			if err := checkPermittedSubtrees(state.permittedSubtrees, names); err != nil {
@@ -909,7 +947,7 @@ func collectCertificateNames(cert *Certificate, cfg *PathValidationConfig) ([]*G
 }
 
 func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded []GeneralSubtree, names []*GeneralName) error {
-	costs := 0
+	costs := map[int]int{}
 	addSubtrees := func(list []GeneralSubtree) {
 		for _, st := range list {
 			cost := 1
@@ -918,18 +956,15 @@ func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded 
 					cost = l
 				}
 			}
-			costs += cost
+			costs[st.Base.Tag()] += cost
 		}
 	}
 	for _, set := range permitted {
 		addSubtrees(set)
 	}
 	addSubtrees(excluded)
-	if costs == 0 {
-		return nil
-	}
-	for range names {
-		*total += costs
+	for _, name := range names {
+		*total += costs[name.Tag()]
 		if *total > MaxNameConstraintComparisons {
 			return fmt.Errorf("%w: name constraint checks exceeded %d comparisons", ErrPathValidation, MaxNameConstraintComparisons)
 		}
@@ -937,19 +972,24 @@ func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded 
 	return nil
 }
 
+func byTag(set []GeneralSubtree) map[int][]GeneralSubtree {
+	groups := make(map[int][]GeneralSubtree)
+	for _, st := range set {
+		tag := st.Base.Tag()
+		groups[tag] = append(groups[tag], st)
+	}
+	return groups
+}
 func checkPermittedSubtrees(permitted [][]GeneralSubtree, names []*GeneralName) error {
 	if len(permitted) == 0 {
 		return nil
 	}
-	for _, name := range names {
-		for _, set := range permitted {
-			hasTag := false
+	for _, set := range permitted {
+		groups := byTag(set)
+		for _, name := range names {
+			applicable := groups[name.Tag()]
 			matched := false
-			for _, st := range set {
-				if st.Base.Tag() != name.Tag() {
-					continue
-				}
-				hasTag = true
+			for _, st := range applicable {
 				ok, err := matchesSubtree(st, name)
 				if err != nil {
 					return err
@@ -959,7 +999,7 @@ func checkPermittedSubtrees(permitted [][]GeneralSubtree, names []*GeneralName) 
 					break
 				}
 			}
-			if hasTag && !matched {
+			if len(applicable) > 0 && !matched {
 				return fmt.Errorf("%w: name %q is not within permitted subtrees", ErrPathValidation, name.String())
 			}
 		}
@@ -971,11 +1011,9 @@ func checkExcludedSubtrees(excluded []GeneralSubtree, names []*GeneralName) erro
 	if len(excluded) == 0 {
 		return nil
 	}
+	groups := byTag(excluded)
 	for _, name := range names {
-		for _, st := range excluded {
-			if st.Base.Tag() != name.Tag() {
-				continue
-			}
+		for _, st := range groups[name.Tag()] {
 			ok, err := intersectsSubtree(st, name)
 			if err != nil {
 				return err

@@ -41,6 +41,8 @@ type Config struct {
 	MaxPathLength int
 	// MaxCertificates bounds the peer chain including the target.
 	MaxCertificates int
+	// MaxTrustAnchors bounds the combined trust store.
+	MaxTrustAnchors int
 	// AllowLegacyV1Intermediates permits v1/v2 intermediate CA certificates
 	// (PKI_ALLOW_LEGACY_V1_CA, default false).
 	AllowLegacyV1Intermediates bool
@@ -63,10 +65,12 @@ type Config struct {
 // DefaultConfig returns secure PKI defaults for Laravel for Go applications.
 func DefaultConfig() Config {
 	return Config{
-		HardenedPolicy: true,
-		MaxPathLength:  x509.DefaultMaxPathLength, MaxCertificates: 100,
-		ASN1Limits: asn1.DefaultLimits(),
-		PEMLimits:  pem.DefaultLimits(),
+		HardenedPolicy:  true,
+		MaxPathLength:   x509.DefaultMaxPathLength,
+		MaxCertificates: 100,
+		MaxTrustAnchors: pem.DefaultMaxBlocks,
+		ASN1Limits:      asn1.DefaultLimits(),
+		PEMLimits:       pem.DefaultLimits(),
 	}
 }
 
@@ -77,6 +81,7 @@ func (c *Config) readFrom(env *config.Env) {
 	c.TrustAnchorsPEM = env.String("PKI_TRUST_ANCHORS_PEM", c.TrustAnchorsPEM)
 	c.TrustAnchorsFile = env.String("PKI_TRUST_ANCHORS_FILE", c.TrustAnchorsFile)
 	c.HardenedPolicy = env.Bool("PKI_HARDENED_POLICY", c.HardenedPolicy)
+	c.MaxTrustAnchors = env.Int("PKI_MAX_TRUST_ANCHORS", c.MaxTrustAnchors)
 	c.MaxCertificates = env.Int("PKI_MAX_CERTIFICATES", c.MaxCertificates)
 	c.MaxPathLength = env.Int("PKI_MAX_PATH_LENGTH", c.MaxPathLength)
 	c.AllowLegacyV1Intermediates = env.Bool("PKI_ALLOW_LEGACY_V1_CA", c.AllowLegacyV1Intermediates)
@@ -98,6 +103,9 @@ func (c *Config) readFrom(env *config.Env) {
 
 // Validate checks that configuration bounds and extension OIDs are valid.
 func (c Config) Validate() error {
+	if c.MaxTrustAnchors < 1 {
+		return errors.New("MaxTrustAnchors must be positive")
+	}
 	if c.MaxCertificates < 1 {
 		return errors.New("MaxCertificates must be positive")
 	}
@@ -128,9 +136,20 @@ func (c Config) Validate() error {
 }
 
 func (c Config) loadTrustAnchors() (*x509.CertificateBundle, error) {
+	if len(c.TrustAnchors) > c.MaxTrustAnchors {
+		return nil, fmt.Errorf("%w: too many trust anchors", pem.ErrBlockLimit)
+	}
 	certs := slices.Clone(c.TrustAnchors)
+	limits := c.PEMLimits
+	if limits.MaxBlocks <= 0 || limits.MaxBlocks == pem.DefaultMaxBlocks {
+		limits.MaxBlocks = c.MaxTrustAnchors
+	}
 	if strings.TrimSpace(c.TrustAnchorsPEM) != "" {
-		b, err := pem.BundleFromStringWithLimits(c.TrustAnchorsPEM, c.PEMLimits)
+		if len(certs) >= c.MaxTrustAnchors {
+			return nil, fmt.Errorf("%w: too many trust anchors", pem.ErrBlockLimit)
+		}
+		limits.MaxBlocks = min(limits.MaxBlocks, c.MaxTrustAnchors-len(certs))
+		b, err := pem.BundleFromStringWithLimits(c.TrustAnchorsPEM, limits)
 		if err != nil {
 			return nil, fmt.Errorf("parse TrustAnchorsPEM: %w", err)
 		}
@@ -145,7 +164,11 @@ func (c Config) loadTrustAnchors() (*x509.CertificateBundle, error) {
 		if !filepath.IsAbs(path) && c.BasePath != "" {
 			path = filepath.Join(c.BasePath, path)
 		}
-		b, err := pem.BundleFromFileWithLimits(path, c.PEMLimits)
+		if len(certs) >= c.MaxTrustAnchors {
+			return nil, fmt.Errorf("%w: too many trust anchors", pem.ErrBlockLimit)
+		}
+		limits.MaxBlocks = min(limits.MaxBlocks, c.MaxTrustAnchors-len(certs))
+		b, err := pem.BundleFromFileWithLimits(path, limits)
 		if err != nil {
 			return nil, fmt.Errorf("read TrustAnchorsFile %q: %w", path, err)
 		}

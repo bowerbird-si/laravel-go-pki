@@ -92,7 +92,7 @@ func TestLaravelAdapterEndToEnd(t *testing.T) {
 			Bare: func(r *routing.Router, _ *config.Config) {
 				r.Post("/pki/verify-cert", func(req *web.Request) *web.Response {
 					svc := laravelpki.From(req.Context())
-					if _, limitErr := svc.ValidatePEMChain(leafPEM + "\n" + leafPEM); limitErr == nil {
+					if _, limitErr := svc.ValidatePEMChain(leafPEM + "\n" + leafPEM); limitErr == nil || !strings.Contains(limitErr.Error(), "too many peer certificate blocks") {
 						t.Error("expected configured certificate limit")
 					}
 					res, err := svc.ValidatePEMChain(leafPEM)

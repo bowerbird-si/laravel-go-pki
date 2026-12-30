@@ -592,35 +592,16 @@ func decodeOctetString(data []byte, idx int) (*OctetString, int, error) {
 //
 // PHP equivalent: SpomkyLabs\Pki\ASN1\Type\Primitive\ObjectIdentifier and RelativeOID.
 type ObjectIdentifier struct {
-	tag    int
-	oid    string
-	subids []*big.Int
+	tag int
+	oid string
+	raw []byte
 }
 
 // NewObjectIdentifier creates an OBJECT IDENTIFIER from dotted notation.
 //
 // PHP equivalent: ObjectIdentifier::create().
 func NewObjectIdentifier(oid string) (*ObjectIdentifier, error) {
-	subids, err := parseDottedOID(oid)
-	if err != nil {
-		return nil, err
-	}
-	if len(subids) > 0 {
-		if len(subids) < 2 {
-			return nil, fmt.Errorf("%w: OID must have at least two nodes", ErrInvalidValue)
-		}
-		if subids[0].Cmp(big.NewInt(2)) > 0 {
-			return nil, fmt.Errorf("%w: root arc must be in range 0..2", ErrInvalidValue)
-		}
-		if subids[0].Cmp(big.NewInt(2)) < 0 && subids[1].Cmp(big.NewInt(40)) >= 0 {
-			return nil, fmt.Errorf("%w: second node must be in range 0..39 for root arcs 0 and 1", ErrInvalidValue)
-		}
-	}
-	return &ObjectIdentifier{
-		tag:    TagObjectIdentifier,
-		oid:    oid,
-		subids: subids,
-	}, nil
+	return dottedIdentifier(oid, TagObjectIdentifier)
 }
 
 // MustObjectIdentifier creates an OBJECT IDENTIFIER and panics if invalid.
@@ -637,15 +618,7 @@ func MustObjectIdentifier(oid string) *ObjectIdentifier {
 //
 // PHP equivalent: RelativeOID::create().
 func NewRelativeOID(oid string) (*ObjectIdentifier, error) {
-	subids, err := parseDottedOID(oid)
-	if err != nil {
-		return nil, err
-	}
-	return &ObjectIdentifier{
-		tag:    TagRelativeOID,
-		oid:    oid,
-		subids: subids,
-	}, nil
+	return dottedIdentifier(oid, TagRelativeOID)
 }
 
 // TypeClass returns ClassUniversal.
@@ -666,22 +639,36 @@ func (o *ObjectIdentifier) IsConstructed() bool { return false }
 func (o *ObjectIdentifier) HasIndefiniteLength() bool { return false }
 
 // OID returns the dotted string representation.
-func (o *ObjectIdentifier) OID() string { return o.oid }
+func (o *ObjectIdentifier) OID() string {
+	if o.oid != "" || len(o.raw) == 0 {
+		return o.oid
+	}
+	// DER was validated on input. Format only when the caller needs text.
+	text := make([]byte, 0, 2*len(o.raw)+2)
+	var arc uint64
+	for _, b := range o.raw {
+		arc = arc<<7 | uint64(b&127)
+		if b&128 != 0 {
+			continue
+		}
+		if len(text) > 0 {
+			text = append(text, '.')
+		} else if o.Tag() == TagObjectIdentifier {
+			root := min(arc/40, 2)
+			text = append(text, byte(root)+'0', '.')
+			arc -= root * 40
+		}
+		text = strconv.AppendUint(text, arc, 10)
+		arc = 0
+	}
+	return string(text)
+}
 
 // String returns the dotted string representation.
-func (o *ObjectIdentifier) String() string { return o.oid }
+func (o *ObjectIdentifier) String() string { return o.OID() }
 
 func (o *ObjectIdentifier) contentDER() ([]byte, error) {
-	subids := o.subids
-	if o.Tag() == TagObjectIdentifier && len(subids) >= 2 {
-		first := new(big.Int).Mul(subids[0], big.NewInt(40))
-		first.Add(first, subids[1])
-		combined := make([]*big.Int, 0, len(subids)-1)
-		combined = append(combined, first)
-		combined = append(combined, subids[2:]...)
-		subids = combined
-	}
-	return encodeOIDSubIDs(subids), nil
+	return bytes.Clone(o.raw), nil
 }
 
 // ToDER encodes o as DER.
@@ -691,44 +678,14 @@ func (o *ObjectIdentifier) ToDER() ([]byte, error) { return encodeElementDER(o) 
 func (o *ObjectIdentifier) Unspecified() Unspecified { return Unspecified{el: o} }
 
 func decodeObjectIdentifier(data []byte, idx int) (*ObjectIdentifier, int, error) {
-	l, next, err := ExpectLengthFromDER(data, idx, -1)
-	if err != nil {
-		return nil, idx, err
-	}
-	n, err := l.Int()
-	if err != nil {
-		return nil, idx, err
-	}
-	if n == 0 {
-		return nil, idx, fmt.Errorf("%w: object identifier must have at least one content octet", ErrDecode)
-	}
-	subids, err := decodeOIDSubIDs(data[next : next+n])
-	if err != nil {
-		return nil, idx, err
-	}
-	if len(subids) > 0 {
-		var x, y *big.Int
-		if subids[0].Cmp(big.NewInt(80)) < 0 {
-			x = new(big.Int)
-			y = new(big.Int)
-			x.QuoRem(subids[0], big.NewInt(40), y)
-		} else {
-			x = big.NewInt(2)
-			y = new(big.Int).Sub(subids[0], big.NewInt(80))
-		}
-		expanded := make([]*big.Int, 0, len(subids)+1)
-		expanded = append(expanded, x, y)
-		expanded = append(expanded, subids[1:]...)
-		subids = expanded
-	}
-	return &ObjectIdentifier{
-		tag:    TagObjectIdentifier,
-		oid:    implodeSubIDs(subids),
-		subids: subids,
-	}, next + n, nil
+	return decodeIdentifier(data, idx, TagObjectIdentifier)
 }
 
 func decodeRelativeOID(data []byte, idx int) (*ObjectIdentifier, int, error) {
+	return decodeIdentifier(data, idx, TagRelativeOID)
+}
+
+func decodeIdentifier(data []byte, idx, tag int) (*ObjectIdentifier, int, error) {
 	l, next, err := ExpectLengthFromDER(data, idx, -1)
 	if err != nil {
 		return nil, idx, err
@@ -737,106 +694,90 @@ func decodeRelativeOID(data []byte, idx int) (*ObjectIdentifier, int, error) {
 	if err != nil {
 		return nil, idx, err
 	}
-	subids, err := decodeOIDSubIDs(data[next : next+n])
+	raw, err := decodeOIDSubIDs(data[next : next+n])
 	if err != nil {
 		return nil, idx, err
 	}
-	return &ObjectIdentifier{
-		tag:    TagRelativeOID,
-		oid:    implodeSubIDs(subids),
-		subids: subids,
-	}, next + n, nil
+	return &ObjectIdentifier{tag: tag, raw: raw}, next + n, nil
 }
 
-func parseDottedOID(oid string) ([]*big.Int, error) {
+// Reuse the integer across dotted arcs, including arbitrary precision input.
+func dottedIdentifier(oid string, tag int) (*ObjectIdentifier, error) {
+	o := &ObjectIdentifier{tag: tag, oid: oid}
 	if oid == "" {
-		return nil, nil
+		return o, nil
 	}
-	parts := strings.Split(oid, ".")
-	subids := make([]*big.Int, len(parts))
-	for i, p := range parts {
-		if p == "" {
-			return nil, fmt.Errorf("%w: %q is not a number", ErrInvalidValue, p)
+	var arc, root big.Int
+	var reversed []byte
+	index := 0
+	for part := range strings.SplitSeq(oid, ".") {
+		if part == "" || strings.Trim(part, "0123456789") != "" {
+			return nil, fmt.Errorf("%w: %q is not a number", ErrInvalidValue, part)
 		}
-		for j := 0; j < len(p); j++ {
-			if p[j] < '0' || p[j] > '9' {
-				return nil, fmt.Errorf("%w: %q is not a number", ErrInvalidValue, p)
+		if n, err := strconv.ParseUint(part, 10, 64); err == nil {
+			arc.SetUint64(n)
+		} else if _, ok := arc.SetString(part, 10); !ok {
+			return nil, fmt.Errorf("%w: invalid OID node", ErrInvalidValue)
+		}
+		index++
+		if tag == TagObjectIdentifier {
+			if index == 1 {
+				if arc.Cmp(big.NewInt(2)) > 0 {
+					return nil, fmt.Errorf("%w: root arc must be in range 0..2", ErrInvalidValue)
+				}
+				root.Mul(&arc, big.NewInt(40))
+				continue
+			}
+			if index == 2 {
+				if root.Int64() < 80 && arc.Cmp(big.NewInt(40)) >= 0 {
+					return nil, fmt.Errorf("%w: second node must be in range 0..39 for root arcs 0 and 1", ErrInvalidValue)
+				}
+				arc.Add(&arc, &root)
 			}
 		}
-		n, ok := new(big.Int).SetString(p, 10)
-		if !ok || n.Sign() < 0 {
-			return nil, fmt.Errorf("%w: %q is not a number", ErrInvalidValue, p)
-		}
-		subids[i] = n
-	}
-	return subids, nil
-}
-
-func implodeSubIDs(subids []*big.Int) string {
-	parts := make([]string, len(subids))
-	for i, s := range subids {
-		parts[i] = s.String()
-	}
-	return strings.Join(parts, ".")
-}
-
-func encodeOIDSubIDs(subids []*big.Int) []byte {
-	var out []byte
-	mask7 := big.NewInt(0x7F)
-	limit := big.NewInt(128)
-	for _, s := range subids {
-		if s.Cmp(limit) < 0 {
-			out = append(out, byte(s.Int64()))
-			continue
-		}
-		v := new(big.Int).Set(s)
-		var rev []byte
-		tmp := new(big.Int)
-		for v.Sign() > 0 {
-			tmp.And(v, mask7)
-			rev = append(rev, byte(tmp.Int64()))
-			v.Rsh(v, 7)
-		}
-		for i := len(rev) - 1; i > 0; i-- {
-			out = append(out, rev[i]|0x80)
-		}
-		out = append(out, rev[0])
-	}
-	return out
-}
-
-func decodeOIDSubIDs(data []byte) ([]*big.Int, error) {
-	if len(data) > 1024 {
-		return nil, fmt.Errorf("%w: OID exceeds 1024 bytes", ErrDecode)
-	}
-	var subids []*big.Int
-	idx := 0
-	for idx < len(data) {
-		var val uint64
-		first := true
-		octets := 0
+		reversed = reversed[:0]
 		for {
-			if idx >= len(data) {
-				return nil, fmt.Errorf("%w: unexpected end of data in OID", ErrDecode)
-			}
-			octets++
-			if octets > MaxBase128Octets {
-				return nil, fmt.Errorf("%w: OID sub-identifier is too long", ErrDecode)
-			}
-			b := data[idx]
-			idx++
-			if first && b == 0x80 {
-				return nil, fmt.Errorf("%w: leading zero octet in OID sub-identifier", ErrDecode)
-			}
-			first = false
-			val = (val << 7) | uint64(b&0x7F)
-			if (b & 0x80) == 0 {
+			reversed = append(reversed, byte(arc.Uint64()&127))
+			arc.Rsh(&arc, 7)
+			if arc.Sign() == 0 {
 				break
 			}
 		}
-		subids = append(subids, new(big.Int).SetUint64(val))
+		for i := len(reversed) - 1; i > 0; i-- {
+			o.raw = append(o.raw, reversed[i]|128)
+		}
+		o.raw = append(o.raw, reversed[0])
 	}
-	return subids, nil
+	if tag == TagObjectIdentifier && index < 2 {
+		return nil, fmt.Errorf("%w: OID must have at least two nodes", ErrInvalidValue)
+	}
+	return o, nil
+}
+
+func decodeOIDSubIDs(data []byte) ([]byte, error) {
+	if len(data) == 0 {
+		return nil, fmt.Errorf("%w: object identifier must have at least one content octet", ErrDecode)
+	}
+	if len(data) > 1024 {
+		return nil, fmt.Errorf("%w: OID exceeds 1024 bytes", ErrDecode)
+	}
+	octets := 0
+	for _, b := range data {
+		if octets == 0 && b == 128 {
+			return nil, fmt.Errorf("%w: leading zero octet in OID sub-identifier", ErrDecode)
+		}
+		octets++
+		if octets > MaxBase128Octets {
+			return nil, fmt.Errorf("%w: OID sub-identifier is too long", ErrDecode)
+		}
+		if b&128 == 0 {
+			octets = 0
+		}
+	}
+	if octets != 0 {
+		return nil, fmt.Errorf("%w: unexpected end of data in OID", ErrDecode)
+	}
+	return bytes.Clone(data), nil
 }
 
 // UTCTime represents an ASN.1 UTCTime element (RFC 5280 century pivot at 50).

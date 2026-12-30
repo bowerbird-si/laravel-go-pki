@@ -48,7 +48,7 @@ func TestRequestAttributes(t *testing.T) {
 			t.Fatal(err)
 		}
 		info := CertificationRequestInfo{attributes: []*x501.Attribute{x501.NewAttribute(typ, v)}}
-		if _, err := info.ExtensionRequest(); err == nil {
+		if _, err := info.ExtensionRequest(); err == nil || err.Error() == ErrInvalidCSR.Error() {
 			t.Fatal("extensionRequest value")
 		}
 	}
@@ -58,8 +58,8 @@ func TestRequestAttributes(t *testing.T) {
 }
 
 func TestPolicyMappingBudget(t *testing.T) {
-	tree := newInitialPolicyTree()
-	tree.steps = MaxPolicySteps
+	work := &policyWork{steps: MaxPolicySteps}
+	tree := initialPolicyTree(work)
 	if _, err := tree.processMappings(1, 0, nil, &PolicyMappingsExtension{mappings: []PolicyMapping{{}}}); err == nil {
 		t.Fatal("mapping budget")
 	}

@@ -163,20 +163,15 @@ func (s *Service) ParseAttributeCertificatePEM(input string) (*x509.AttributeCer
 	return x509.AttributeCertificateFromDERWithLimits(p.Data(), s.config.ASN1Limits)
 }
 
-// ValidateCertificate builds the shortest path from the configured trust anchors
-// through optional intermediates to target and validates it under the configured policy.
+// ValidateCertificate tries paths shortest first and returns the first valid result.
 func (s *Service) ValidateCertificate(target *x509.Certificate, intermediates *x509.CertificateBundle) (*x509.PathValidationResult, error) {
 	if s.anchors == nil || s.anchors.Len() == 0 {
 		return nil, fmt.Errorf("%w: no trust anchors configured", x509.ErrPathValidation)
 	}
 	if intermediates != nil && intermediates.Len() >= s.config.MaxCertificates {
-		return nil, x509.ErrPathBuilding
+		return nil, fmt.Errorf("%w: too many peer certificates (maximum %d)", x509.ErrPathBuilding, s.config.MaxCertificates)
 	}
-	path, err := x509.BuildCertificationPathToTarget(target, s.anchors, intermediates)
-	if err != nil {
-		return nil, err
-	}
-	return path.Validate(s.PathValidationConfig(), s.crypto)
+	return x509.ValidatePathsToTarget(target, s.anchors, intermediates, s.PathValidationConfig(), s.crypto)
 }
 
 // ValidatePEMChain parses a peer-supplied PEM bundle (leaf first, followed by
@@ -187,6 +182,9 @@ func (s *Service) ValidatePEMChain(chainPEM string) (*x509.PathValidationResult,
 		limits.MaxBlocks = s.config.MaxCertificates
 	}
 	bundle, err := pem.BundleFromStringWithLimits(chainPEM, limits)
+	if errors.Is(err, pem.ErrBlockLimit) {
+		return nil, fmt.Errorf("%w: too many peer certificate blocks: %w", x509.ErrPathBuilding, err)
+	}
 	if err != nil {
 		return nil, err
 	}
