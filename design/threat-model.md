@@ -47,7 +47,7 @@ Assets protected:
 ### T4. Weak cryptography and legacy X.509 downgrade
 - **Risk**: MD2/MD4/MD5/SHA-1 collisions, small RSA moduli, RSA exponent 1 (trivial forgery), weak EC curves, or v1/v2 end-entity certificates masquerading as intermediate CAs.
 - **Mitigations**:
-  - `DefaultAllowedSignatureAlgorithms` excludes MD2, MD4, MD5, and unimplemented RSASSA-PSS; `HardenedPathValidationConfig()` additionally excludes SHA-1 and raises floors to RSA >= 2048 bits and EC >= 224 bits.
+  - `DefaultAllowedSignatureAlgorithms` excludes MD2, MD4 and MD5 and permits RSASSA-PSS and ML-DSA; `HardenedPathValidationConfig()` additionally excludes SHA-1 and raises floors to RSA >= 2048 bits and EC >= 224 bits.
   - RSA public exponents `< 3` or even are unconditionally rejected regardless of key-size floor.
   - Version 1 and 2 intermediates are rejected by default (`LegacyV1IntermediatesTrusted = false`).
   - Unrecognized critical extensions fail validation closed unless explicitly declared via `WithAdditionalCriticalExtensions`.
@@ -55,7 +55,7 @@ Assets protected:
 ### T5. CSR extension injection (privilege escalation)
 - **Risk**: A CSR submitter requests `basicConstraints (cA=true)`, `keyUsage (keyCertSign)`, `nameConstraints`, or a critical unknown extension.
 - **Mitigations**:
-  - `TBSCertificateFromCSR` defaults to copying zero requested extensions unless explicitly allowlisted, unconditionally rejects any OID in `ForbiddenCSRExtensions` (9 authority-bearing extensions), and never copies critical unknown extensions.
+  - `TBSCertificateFromCSR` defaults to copying zero requested extensions unless explicitly allowlisted, unconditionally rejects any OID in `ForbiddenCSRExtensions` (12 issuer-controlled extensions), and never copies critical unknown extensions.
 
 ### T6. Name-constraint evasion
 - **Risk**: Wildcard `*.example.test` bypassing an excluded `admin.example.test`, URL parser differentials (backslashes, multi-`@`, IP literals), or invisible/prohibited Unicode characters evading DirectoryName constraints.

@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/bowerbird-si/laravel-go-pki/cryptotypes"
@@ -106,7 +107,7 @@ type PathValidationConfig struct {
 // PHP equivalent: PathValidationConfig::defaultConfig().
 func DefaultPathValidationConfig() *PathValidationConfig {
 	return &PathValidationConfig{
-		dateTime:                   time.Now().UTC(),
+
 		maxLength:                  DefaultMaxPathLength,
 		policySet:                  []string{OIDAnyPolicy},
 		allowedSignatureAlgorithms: slices.Clone(DefaultAllowedSignatureAlgorithms),
@@ -210,7 +211,12 @@ func (c *PathValidationConfig) WithLegacyV1IntermediatesTrusted(flag bool) *Path
 	return cp
 }
 
-func (c *PathValidationConfig) DateTime() time.Time       { return c.dateTime }
+func (c *PathValidationConfig) DateTime() time.Time {
+	if c.dateTime.IsZero() {
+		return time.Now().UTC()
+	}
+	return c.dateTime
+}
 func (c *PathValidationConfig) MaxLength() int            { return c.maxLength }
 func (c *PathValidationConfig) HasTrustAnchor() bool      { return c.trustAnchor != nil }
 func (c *PathValidationConfig) TrustAnchor() *Certificate { return c.trustAnchor }
@@ -316,76 +322,54 @@ func BuildAllPathsToTarget(target *Certificate, trustAnchors, intermediates *Cer
 	if target == nil || trustAnchors == nil || trustAnchors.Len() == 0 {
 		return nil, fmt.Errorf("%w: target and trust anchors are required", ErrPathBuilding)
 	}
+	anchors, err := indexIssuers(trustAnchors)
+	if err != nil {
+		return nil, err
+	}
+	candidates, err := indexIssuers(intermediates)
+	if err != nil {
+		return nil, err
+	}
+	start, err := indexCert(target)
+	if err != nil {
+		return nil, err
+	}
 	visitedNodes := 0
+	seen := map[[32]byte]bool{}
 	var results []*CertificationPath
-
-	var dfs func(cur *Certificate, chain []*Certificate, seen map[[32]byte]bool) error
-	dfs = func(cur *Certificate, chain []*Certificate, seen map[[32]byte]bool) error {
+	var dfs func(*indexedCert, []*Certificate) error
+	dfs = func(cur *indexedCert, chain []*Certificate) error {
 		visitedNodes++
 		if visitedNodes > MaxBuilderVisitedNodes {
-			return fmt.Errorf("%w: path builder visited more than %d nodes", ErrPathBuilding, MaxBuilderVisitedNodes)
+			return fmt.Errorf("%w: node limit", ErrPathBuilding)
 		}
-		if len(results) >= MaxBuilderPaths {
-			return nil
-		}
-		// If cur itself is in trustAnchors, we found a complete anchored path!
-		if trustAnchors.Contains(cur) {
-			rev := make([]*Certificate, len(chain))
-			for i := range chain {
-				rev[i] = chain[len(chain)-1-i]
+		for _, issuer := range anchors.find(cur) {
+			if len(results) >= MaxBuilderPaths {
+				return fmt.Errorf("%w: path limit", ErrPathBuilding)
 			}
+			rev := slices.Clone(chain)
+			if issuer.hash != cur.hash {
+				rev = append(rev, issuer.cert)
+			}
+			slices.Reverse(rev)
 			results = append(results, &CertificationPath{certs: rev, anchoredInTrustList: true})
-			return nil
 		}
 		if len(chain) >= MaxBuilderPathLength {
 			return nil
 		}
-		// Search trust anchors first, then intermediates.
-		issuers := findIssuers(cur, trustAnchors)
-		for _, iss := range issuers {
-			h := certHash(iss)
-			if seen[h] {
+		seen[cur.hash] = true
+		defer delete(seen, cur.hash)
+		for _, issuer := range candidates.find(cur) {
+			if issuer.subject == issuer.issuer || seen[issuer.hash] {
 				continue
 			}
-			rev := make([]*Certificate, len(chain)+1)
-			rev[0] = iss
-			for i := range chain {
-				rev[i+1] = chain[len(chain)-1-i]
-			}
-			results = append(results, &CertificationPath{certs: rev, anchoredInTrustList: true})
-			if len(results) >= MaxBuilderPaths {
-				return nil
-			}
-		}
-		if intermediates != nil {
-			for _, iss := range findIssuers(cur, intermediates) {
-				if trustAnchors.Contains(iss) {
-					continue
-				}
-				self, _ := iss.IsSelfIssued()
-				if self && iss.Equals(cur) {
-					continue
-				}
-				h := certHash(iss)
-				if seen[h] {
-					continue
-				}
-				nextSeen := make(map[[32]byte]bool, len(seen)+1)
-				for k, v := range seen {
-					nextSeen[k] = v
-				}
-				nextSeen[h] = true
-				nextChain := append(slices.Clone(chain), iss)
-				if err := dfs(iss, nextChain, nextSeen); err != nil {
-					return err
-				}
+			if err := dfs(issuer, append(chain, issuer.cert)); err != nil {
+				return err
 			}
 		}
 		return nil
 	}
-
-	startSeen := map[[32]byte]bool{certHash(target): true}
-	if err := dfs(target, []*Certificate{target}, startSeen); err != nil {
+	if err := dfs(start, []*Certificate{target}); err != nil {
 		return nil, err
 	}
 	if len(results) == 0 {
@@ -394,34 +378,102 @@ func BuildAllPathsToTarget(target *Certificate, trustAnchors, intermediates *Cer
 	return results, nil
 }
 
-func findIssuers(cert *Certificate, bundle *CertificateBundle) []*Certificate {
-	if bundle == nil || bundle.Len() == 0 {
-		return nil
-	}
-	issuerDN := cert.TBSCertificate().Issuer()
-	var matches []*Certificate
-	// Try AKI -> SKI first, fall back to full bundle DN scan (RFC 4158 §3.5.12).
-	if aki, ok := cert.TBSCertificate().Extensions().AuthorityKeyIdentifier(); ok && aki.HasKeyID() {
-		for _, cand := range bundle.AllBySubjectKeyID(aki.KeyID()) {
-			if eq, err := cand.TBSCertificate().Subject().Equals(issuerDN); err == nil && eq {
-				matches = append(matches, cand)
+// Preserve RDN order and frame each value so binary attributes remain distinct.
+func nameKey(n *x501.Name) (string, error) {
+	var key strings.Builder
+	for _, rdn := range n.All() {
+		var attrs []string
+		for _, a := range rdn.All() {
+			k, err := a.ComparisonKey()
+			if err != nil {
+				return "", fmt.Errorf("%w: %v", ErrPathBuilding, err)
 			}
+			attrs = append(attrs, k)
 		}
-		if len(matches) > 0 {
-			return matches
-		}
-	}
-	for _, cand := range bundle.All() {
-		if eq, err := cand.TBSCertificate().Subject().Equals(issuerDN); err == nil && eq {
-			matches = append(matches, cand)
+		slices.Sort(attrs)
+		fmt.Fprintf(&key, "%d:", len(attrs))
+		for _, attr := range attrs {
+			fmt.Fprintf(&key, "%d:%s", len(attr), attr)
 		}
 	}
-	return matches
+	return key.String(), nil
 }
 
-func certHash(c *Certificate) [32]byte {
-	der, _ := c.ToDER()
-	return sha256.Sum256(der)
+type indexedCert struct {
+	cert            *Certificate
+	subject, issuer string
+	hash            [32]byte
+}
+
+func indexCert(c *Certificate) (*indexedCert, error) {
+	if c == nil {
+		return nil, ErrPathBuilding
+	}
+	t := c.TBSCertificate()
+	subject, err := nameKey(t.Subject())
+	if err != nil {
+		return nil, err
+	}
+	issuer, err := nameKey(t.Issuer())
+	if err != nil {
+		return nil, err
+	}
+	der, err := c.ToDER()
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrPathBuilding, err)
+	}
+	return &indexedCert{c, subject, issuer, sha256.Sum256(der)}, nil
+}
+
+type nameIndex map[string][]*indexedCert
+type issuerIndex struct {
+	names nameIndex
+	keys  map[string]nameIndex
+}
+
+func indexIssuers(b *CertificateBundle) (issuerIndex, error) {
+	index := issuerIndex{nameIndex{}, map[string]nameIndex{}}
+	if b == nil {
+		return index, nil
+	}
+	add := func(id string, e *indexedCert) {
+		if index.keys[id] == nil {
+			index.keys[id] = nameIndex{}
+		}
+		index.keys[id][e.subject] = append(index.keys[id][e.subject], e)
+	}
+	var declared []struct {
+		id string
+		e  *indexedCert
+	}
+	for _, cert := range b.All() {
+		e, err := indexCert(cert)
+		if err != nil {
+			return index, err
+		}
+		index.names[e.subject] = append(index.names[e.subject], e)
+		t := cert.TBSCertificate()
+		kid := string(t.SubjectPublicKeyInfo().KeyIdentifier())
+		add(kid, e)
+		if ski, ok := t.Extensions().SubjectKeyIdentifier(); ok && string(ski.KeyID()) != kid {
+			declared = append(declared, struct {
+				id string
+				e  *indexedCert
+			}{string(ski.KeyID()), e})
+		}
+	}
+	for _, item := range declared {
+		add(item.id, item.e)
+	}
+	return index, nil
+}
+func (index issuerIndex) find(cur *indexedCert) []*indexedCert {
+	if aki, ok := cur.cert.TBSCertificate().Extensions().AuthorityKeyIdentifier(); ok && aki.HasKeyID() {
+		if matches, ok := index.keys[string(aki.KeyID())]; ok {
+			return matches[cur.issuer]
+		}
+	}
+	return index.names[cur.issuer]
 }
 
 func (p *CertificationPath) Certificates() []*Certificate { return slices.Clone(p.certs) }
@@ -452,6 +504,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 	if engine == nil {
 		engine = cryptotypes.DefaultCrypto()
 	}
+	evaluationTime := cfg.DateTime()
 	var anchor *Certificate
 	if cfg.HasTrustAnchor() {
 		anchor = cfg.TrustAnchor()
@@ -494,7 +547,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		tbs := anchor.TBSCertificate()
 		exts := tbs.Extensions()
 		v := tbs.Validity()
-		if tbs.Subject().IsEmpty() || cfg.DateTime().Before(v.NotBefore.Value()) || cfg.DateTime().After(v.NotAfter.Value()) {
+		if tbs.Subject().IsEmpty() || evaluationTime.Before(v.NotBefore.Value()) || evaluationTime.After(v.NotAfter.Value()) {
 			return nil, fmt.Errorf("%w: invalid trust anchor subject or validity", ErrPathValidation)
 		}
 		if err := checkCriticalExtensions(anchor, cfg.AdditionalCriticalExtensions()); err != nil {
@@ -564,10 +617,10 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 
 		// §6.1.3(a)(2): validity period.
 		val := cert.TBSCertificate().Validity()
-		if cfg.DateTime().Before(val.NotBefore.Value()) {
+		if evaluationTime.Before(val.NotBefore.Value()) {
 			return nil, fmt.Errorf("%w: certificate validity period has not started", ErrPathValidation)
 		}
-		if cfg.DateTime().After(val.NotAfter.Value()) {
+		if evaluationTime.After(val.NotAfter.Value()) {
 			return nil, fmt.Errorf("%w: certificate has expired", ErrPathValidation)
 		}
 
@@ -815,16 +868,22 @@ func collectCertificateNames(cert *Certificate, cfg *PathValidationConfig) ([]*G
 	var names []*GeneralName
 	sub := cert.TBSCertificate().Subject()
 	if !sub.IsEmpty() {
-		if dn, err := NewDirectoryName(sub); err == nil {
-			names = append(names, dn)
+		dn, err := NewDirectoryName(sub)
+		if err != nil {
+			return nil, ErrPathValidation
 		}
+		names = append(names, dn)
 	}
 	if san, ok := cert.TBSCertificate().Extensions().SubjectAlternativeName(); ok {
 		names = append(names, san.Names().All()...)
 	}
 	if cfg.constrainEmail || !cert.TBSCertificate().Extensions().Has(OIDExtSubjectAltName) {
 		for _, av := range sub.AllValuesOf("emailAddress") {
-			rn, err := NewRFC822Name(av.String())
+			text, err := av.IdentityText()
+			if err != nil {
+				return nil, ErrPathValidation
+			}
+			rn, err := NewRFC822Name(text)
 			if err != nil {
 				return nil, fmt.Errorf("%w: invalid subject email", ErrPathValidation)
 			}
@@ -833,7 +892,11 @@ func collectCertificateNames(cert *Certificate, cfg *PathValidationConfig) ([]*G
 	}
 	if cfg.constrainCN {
 		for _, v := range sub.AllValuesOf("cn") {
-			if host := commonHost(v.String()); host != "" {
+			text, err := v.IdentityText()
+			if err != nil {
+				return nil, ErrPathValidation
+			}
+			if host := commonHost(text); host != "" {
 				gn, err := NewDNSName(host)
 				if err != nil {
 					return nil, ErrPathValidation
@@ -846,7 +909,7 @@ func collectCertificateNames(cert *Certificate, cfg *PathValidationConfig) ([]*G
 }
 
 func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded []GeneralSubtree, names []*GeneralName) error {
-	costs := make(map[int]int)
+	costs := 0
 	addSubtrees := func(list []GeneralSubtree) {
 		for _, st := range list {
 			cost := 1
@@ -855,18 +918,18 @@ func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded 
 					cost = l
 				}
 			}
-			costs[st.Base.Tag()] += cost
+			costs += cost
 		}
 	}
 	for _, set := range permitted {
 		addSubtrees(set)
 	}
 	addSubtrees(excluded)
-	if len(costs) == 0 {
+	if costs == 0 {
 		return nil
 	}
-	for _, name := range names {
-		*total += costs[name.Tag()]
+	for range names {
+		*total += costs
 		if *total > MaxNameConstraintComparisons {
 			return fmt.Errorf("%w: name constraint checks exceeded %d comparisons", ErrPathValidation, MaxNameConstraintComparisons)
 		}

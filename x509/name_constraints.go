@@ -26,7 +26,17 @@ func assertSubtreeSupported(st GeneralSubtree) error {
 		return fmt.Errorf("%w: IP constraint requires a mask", ErrPathValidation)
 	}
 	switch st.Base.Tag() {
-	case TagRFC822Name, TagDNSName, TagDirectoryName, TagURI, TagIPAddress:
+	case TagDNSName, TagURI:
+		if st.Base.strVal != "" {
+			if _, err := assertBaseHost(st.Base.strVal, "constraint"); err != nil {
+				return err
+			}
+		}
+	case TagRFC822Name:
+		if _, err := matchesEmailConstraint(st.Base.strVal, "test@example.test"); err != nil {
+			return err
+		}
+	case TagDirectoryName, TagIPAddress:
 	default:
 		return fmt.Errorf("%w: name constraint of type %d is not supported", ErrPathValidation, st.Base.Tag())
 	}
@@ -46,9 +56,9 @@ func matchesSubtree(st GeneralSubtree, name *GeneralName) (bool, error) {
 	}
 	switch st.Base.Tag() {
 	case TagRFC822Name:
-		return matchesEmailConstraint(st.Base.String(), name.String())
+		return matchesEmailConstraint(st.Base.strVal, name.strVal)
 	case TagDNSName:
-		return matchesDNSConstraint(st.Base.String(), name.String())
+		return matchesDNSConstraint(st.Base.strVal, name.strVal)
 	case TagDirectoryName:
 		ok, err := name.DirectoryName().HasPrefix(st.Base.DirectoryName())
 		if err != nil {
@@ -56,7 +66,7 @@ func matchesSubtree(st GeneralSubtree, name *GeneralName) (bool, error) {
 		}
 		return ok, nil
 	case TagURI:
-		return matchesURIConstraint(st.Base.String(), name.String())
+		return matchesURIConstraint(st.Base.strVal, name.strVal)
 	case TagIPAddress:
 		return matchesIPConstraint(st.Base, name)
 	default:
@@ -67,18 +77,19 @@ func matchesSubtree(st GeneralSubtree, name *GeneralName) (bool, error) {
 // intersectsSubtree reports whether any host covered by name falls within st
 // (used for excludedSubtrees, handling wildcard dNSName entries).
 func intersectsSubtree(st GeneralSubtree, name *GeneralName) (bool, error) {
-	if st.Base == nil || st.Base.Tag() != TagDNSName || name.Tag() != TagDNSName || !strings.Contains(name.String(), "*") {
+	if st.Base == nil || st.Base.Tag() != TagDNSName || name.Tag() != TagDNSName || !strings.Contains(name.strVal, "*") {
 		return matchesSubtree(st, name)
 	}
 	if err := assertSubtreeSupported(st); err != nil {
 		return false, err
 	}
-	return intersectsDNSConstraint(st.Base.String(), name.String())
+	return intersectsDNSConstraint(st.Base.strVal, name.strVal)
 }
 
 func matchesDNSConstraint(base, name string) (bool, error) {
 	if base == "" {
-		return true, nil
+		_, err := assertHost(name, "dNSName")
+		return err == nil, err
 	}
 	b, err := assertBaseHost(base, "dNSName constraint")
 	if err != nil {
@@ -96,7 +107,8 @@ func matchesDNSConstraint(base, name string) (bool, error) {
 
 func intersectsDNSConstraint(base, name string) (bool, error) {
 	if base == "" {
-		return true, nil
+		_, err := assertHost(name, "dNSName")
+		return err == nil, err
 	}
 	b, err := assertBaseHost(base, "dNSName constraint")
 	if err != nil {
@@ -141,19 +153,25 @@ func labelCovers(pattern, label string) bool {
 }
 
 func matchesEmailConstraint(base, name string) (bool, error) {
-	if base == "" {
-		return true, nil
-	}
 	nameAt := strings.LastIndexByte(name, '@')
-	if nameAt < 0 {
-		return false, nil
+	if nameAt <= 0 {
+		return false, ErrPathValidation
 	}
 	nameLocal := name[:nameAt]
 	nameHost, err := assertHost(name[nameAt+1:], "rfc822Name host")
 	if err != nil {
 		return false, err
 	}
+	if strings.Contains(nameHost, "*") {
+		return false, ErrPathValidation
+	}
+	if base == "" {
+		return true, nil
+	}
 	baseAt := strings.LastIndexByte(base, '@')
+	if baseAt == 0 || strings.Contains(base, "*") {
+		return false, ErrPathValidation
+	}
 	if baseAt >= 0 {
 		baseHost, err := assertHost(base[baseAt+1:], "rfc822Name constraint host")
 		if err != nil {
@@ -175,6 +193,9 @@ func matchesURIConstraint(base, name string) (bool, error) {
 	rawHost, err := extractURIHost(name)
 	if err != nil {
 		return false, err
+	}
+	if strings.Contains(rawHost, "*") {
+		return false, ErrPathValidation
 	}
 	host, err := assertHost(rawHost, "URI host")
 	if err != nil {
@@ -248,6 +269,9 @@ func assertHost(host, what string) (string, error) {
 }
 
 func assertBaseHost(base, what string) (string, error) {
+	if strings.Contains(base, "*") {
+		return "", ErrPathValidation
+	}
 	if strings.HasPrefix(base, ".") {
 		rest, err := assertHost(base[1:], what)
 		if err != nil {

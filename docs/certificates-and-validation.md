@@ -30,7 +30,7 @@ All 20 RFC 5280 / RFC 5755 extensions from `spomky-labs/pki-framework` 1.7.0 are
 - `CertificatePolicies`, `PolicyMappings`, `PolicyConstraints`, `InhibitAnyPolicy`
 - `SubjectAlternativeName`, `IssuerAlternativeName`, `NameConstraints`
 - `CRLDistributionPoints`, `FreshestCRL`, `AuthorityInformationAccess`, `SubjectInformationAccess`, `InhibitAnyPolicy`
-- `SubjectDirectoryAttributes`, `PrivateKeyUsagePeriod`, `TargetInformation`, `NoRevocationAvailable`, `AAControls`
+- `SubjectDirectoryAttributes`, `TargetInformation`, `NoRevocationAvailable`, `AAControls`
 - Plus `UnknownExtension` for unrecognized extension OIDs (rejected when marked critical unless explicitly allowed by configuration).
 
 ## PKCS#10 certification requests (CSRs)
@@ -40,7 +40,7 @@ Build a CSR with `x509.NewCertificationRequestInfo`, attach optional requested e
 When turning an untrusted CSR into a `TBSCertificate`, call `x509.TBSCertificateFromCSR(csr, issuerDN, validity, allowedExtensionOIDs)`:
 
 - `allowedExtensionOIDs` defaults to empty (`nil`): no requested extensions are copied unless you explicitly name their OIDs.
-- Nine CA-privilege and policy extension OIDs (`x509.ForbiddenCSRExtensions`, including `BasicConstraints`, `KeyUsage`, `NameConstraints`, `PolicyConstraints`, `PolicyMappings`, `InhibitAnyPolicy`, `AuthorityKeyIdentifier`, `CertificatePolicies`, and `AuthorityInformationAccess`) are rejected with `x509.ErrForbiddenExtension` even if passed in `allowedExtensionOIDs`.
+- The issuer controls `basicConstraints`, `keyUsage`, `extKeyUsage`, `certificatePolicies`, `nameConstraints`, `policyMappings`, `policyConstraints`, `inhibitAnyPolicy`, `authorityKeyIdentifier`, `subjectKeyIdentifier`, `cRLDistributionPoints` and `authorityInfoAccess`. Listing any of these in the copy allowlist returns an error. Set their values explicitly on the certificate instead.
 - Unknown critical extensions requested in a CSR are never copied.
 
 ## RFC 5755 attribute certificates

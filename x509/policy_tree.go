@@ -202,6 +202,9 @@ func (t *policyTree) processPolicies(depth, pathLen, inhibitAnyPolicy int, selfI
 }
 
 func (t *policyTree) processMappings(depth, policyMapping int, cert *Certificate, ext *PolicyMappingsExtension) (bool, error) {
+	if err := t.step(len(ext.mappings)); err != nil {
+		return false, err
+	}
 	if policyMapping > 0 {
 		nodes, err := t.nodesAtDepth(depth)
 		if err != nil {

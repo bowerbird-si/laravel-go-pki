@@ -219,6 +219,15 @@ func (v *AttributeValue) OID() string { return v.oid }
 // Element returns the underlying ASN.1 element.
 func (v *AttributeValue) Element() asn1.Element { return v.el }
 
+// IdentityText decodes a text attribute for identity comparisons.
+func (v *AttributeValue) IdentityText() (string, error) {
+	se, ok := v.el.(asn1.StringElement)
+	if !ok || v.el.TypeClass() != asn1.ClassUniversal {
+		return "", fmt.Errorf("expected a universal string attribute")
+	}
+	return transcodeToUTF8(v.el.Tag(), se.Bytes())
+}
+
 // String returns the string value (transcoded to UTF-8 for supported string
 // types, or `#hex` DER for non-string types).
 func (v *AttributeValue) String() string {

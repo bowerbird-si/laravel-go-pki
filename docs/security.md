@@ -11,7 +11,7 @@ Treat all DER blobs, PEM bundles, certificates, CSRs, attribute certificates, di
 - **Never derive trust anchors from peer input.** `x509.CertificationPathFromCertificateChain` refuses to validate without an explicit trust anchor in `PathValidationConfig`, and `laravelpki.Service.ValidatePEMChain` anchors paths only in configured trust anchors.
 - **Original signed bytes are preserved.** Decoded `Certificate`, `CertificationRequest`, and `AttributeCertificate` values retain their wire `tbs` and outer DER bytes (`SignedDER`), preventing re-encoding malleability between decode and signature verification.
 - **Strict DER decoding only.** BER indefinite-length encodings (`0x80`) are rejected with `asn1.ErrDecode` across all DER decoders (`asn1.FromDER`, `asn1.FromDERExact`, `asn1.ExplodeDER`, and all X.509 parsers).
-- **Standard cryptographic primitives only.** Cryptographic operations delegate to Go's standard library (`crypto/rsa`, `crypto/ecdsa`, `crypto/ed25519`, `crypto/sha256`, `crypto/sha512`) and `github.com/cloudflare/circl/sign/ed448`.
+- **Standard cryptographic primitives only.** Cryptographic operations delegate to Go's standard library (`crypto/rsa` including PSS, `crypto/mldsa`, `crypto/ecdsa`, `crypto/ed25519`, `crypto/sha256`, `crypto/sha512`) and `github.com/cloudflare/circl/sign/ed448`.
 
 ## Enforced resource limits
 
@@ -36,7 +36,7 @@ Seven Go fuzz targets (`FuzzASN1Decode`, `FuzzPEMDecode`, `FuzzDNParse`, `FuzzCe
 ## What the application must still do
 
 - **Revocation checking (CRL / OCSP):** `spomky-labs/pki-framework` 1.7.0 and `laravel-go-pki` parse CRL distribution point extensions but do not fetch, parse, or evaluate CRLs or OCSP responses. If your threat model requires revocation checking, implement CRL or OCSP verification alongside path validation.
-- **Hostname and identity matching:** RFC 5280 path validation verifies the certificate chain, constraints, policies, and validity window, not whether a leaf SAN matches a specific TLS hostname or application principal. Inspect `SubjectAlternativeName` or `Subject` after validation succeeds.
+- **Hostname and identity matching** After path validation, call `x509.HostNameMatcher.Matches` for a DNS name or IP address. Common-name fallback is opt-in.
 - **CSR subject and SAN authorization:** `TBSCertificateFromCSR` blocks forbidden CA extensions and requires an explicit allowlist, but your CA must still authorize the requested subject DN and SAN entries before signing.
 - **Private key handling:** `laravelpki.Package.Register` adds `private_key`, `private_key_pem`, and `passphrase` to Laravel's `DontFlash` list so form errors do not echo secrets into sessions. Protect key storage, access control, and logging outside the package.
 - **Keep hardened policy enabled:** use `x509.HardenedPathValidationConfig()` (or `PKI_HARDENED_POLICY=true` in `laravelpki`) in production so SHA-1, MD2/MD4/MD5, RSA < 2048 bits, and EC < 224 bits are rejected.

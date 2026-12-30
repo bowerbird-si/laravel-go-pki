@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math/big"
 	"strings"
 	"testing"
 
@@ -97,6 +98,23 @@ func TestRejectInvalidPSSParameters(t *testing.T) {
 		}
 		if _, err := NewAlgorithmIdentifier(OIDRSASSAPSSEncryption, seq); err == nil {
 			t.Error("expected invalid PSS parameters")
+		}
+	}
+}
+
+func TestRSAKeyDimensions(t *testing.T) {
+	for _, tc := range []struct {
+		bits     uint
+		exponent int64
+	}{{8193, 65537}, {2048, 1<<32 + 1}} {
+		n := new(big.Int).Lsh(big.NewInt(1), tc.bits-1)
+		n.SetBit(n, 0, 1)
+		k, err := NewRSAPublicKey(n, big.NewInt(tc.exponent))
+		if err == nil {
+			_, err = k.Stdlib()
+		}
+		if err == nil {
+			t.Fatal("RSA dimensions")
 		}
 	}
 }

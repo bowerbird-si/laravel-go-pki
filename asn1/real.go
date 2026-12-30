@@ -188,15 +188,11 @@ func (r *Real) NR3() (string, error) {
 		m = new(big.Int).Set(m)
 		e = new(big.Int).Set(e)
 	}
-	ten := big.NewInt(10)
-	rem := new(big.Int)
-	for m.Sign() != 0 {
-		q, _ := new(big.Int).QuoRem(m, ten, rem)
-		if rem.Sign() != 0 {
-			break
-		}
-		m = q
-		e.Add(e, big.NewInt(1))
+	digits := m.String()
+	if m.Sign() != 0 {
+		trimmed := strings.TrimRight(digits, "0")
+		e.Add(e, big.NewInt(int64(len(digits)-len(trimmed))))
+		digits = trimmed
 	}
 	es := ""
 	switch e.Sign() {
@@ -206,7 +202,7 @@ func (r *Real) NR3() (string, error) {
 		es = "-"
 	}
 	eAbs := new(big.Int).Abs(e)
-	return fmt.Sprintf("%s.E%s%s", m.String(), es, eAbs.String()), nil
+	return fmt.Sprintf("%s.E%s%s", digits, es, eAbs.String()), nil
 }
 
 func (r *Real) isSpecial() bool {
@@ -498,6 +494,9 @@ func parseIEEE754Float64(f float64) (*big.Int, *big.Int) {
 }
 
 func parseRealString(s string) (*big.Int, *big.Int, error) {
+	if len(s) > 256 {
+		return nil, nil, fmt.Errorf("%w: decimal REAL exceeds 256 bytes", ErrInvalidValue)
+	}
 	var m, e *big.Int
 	if match := reRealPHPExp.FindStringSubmatch(s); match != nil {
 		m, e = parseNamedExp(match, reRealPHPExp)

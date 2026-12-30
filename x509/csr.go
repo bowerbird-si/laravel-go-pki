@@ -103,6 +103,9 @@ func CertificationRequestInfoFromASN1(seq *asn1.Sequence) (*CertificationRequest
 			info.attributes = append(info.attributes, attr)
 		}
 	}
+	if _, err := info.ExtensionRequest(); err != nil {
+		return nil, err
+	}
 	return info, nil
 }
 
@@ -115,6 +118,9 @@ func (i *CertificationRequestInfo) Attributes() []*x501.Attribute { return slice
 
 // WithExtensionRequest returns a copy carrying a PKCS#9 extensionRequest attribute.
 func (i *CertificationRequestInfo) WithExtensionRequest(exts *Extensions) (*CertificationRequestInfo, error) {
+	if exts == nil || exts.Len() == 0 {
+		return nil, ErrInvalidCSR
+	}
 	extSeq, err := exts.ToASN1()
 	if err != nil {
 		return nil, err
@@ -140,29 +146,29 @@ func (i *CertificationRequestInfo) WithExtensionRequest(exts *Extensions) (*Cert
 }
 
 // ExtensionRequest extracts the requested X.509 extensions if present.
-func (i *CertificationRequestInfo) ExtensionRequest() *Extensions {
-	if i == nil {
-		return nil
-	}
+func (i *CertificationRequestInfo) ExtensionRequest() (*Extensions, error) {
+	var exts *Extensions
 	for _, a := range i.attributes {
 		if a.Type().OID() != OIDExtensionRequest {
 			continue
 		}
+		if exts != nil || len(a.Values()) != 1 {
+			return nil, ErrInvalidCSR
+		}
 		first, err := a.First()
 		if err != nil {
-			continue
+			return nil, ErrInvalidCSR
 		}
 		seq, err := asn1.Wrap(first.Element()).AsSequence()
 		if err != nil {
-			continue
+			return nil, ErrInvalidCSR
 		}
-		exts, err := ExtensionsFromASN1(seq)
-		if err != nil {
-			continue
+		exts, err = ExtensionsFromASN1(seq)
+		if err != nil || exts.Len() == 0 {
+			return nil, ErrInvalidCSR
 		}
-		return exts
 	}
-	return nil
+	return exts, nil
 }
 
 // ToASN1 encodes i as an ASN.1 SEQUENCE.

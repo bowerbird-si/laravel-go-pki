@@ -87,7 +87,11 @@ func (m HostNameMatcher) Matches(cert *Certificate, host string) (bool, error) {
 	}
 	if fallback {
 		for _, v := range cert.TBSCertificate().Subject().AllValuesOf("cn") {
-			if dnsMatches(commonHost(v.String()), host) {
+			text, err := v.IdentityText()
+			if err != nil {
+				return false, err
+			}
+			if dnsMatches(commonHost(text), host) {
 				return true, nil
 			}
 		}

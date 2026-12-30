@@ -39,6 +39,8 @@ type Config struct {
 	// MaxPathLength sets the RFC 5280 maximum intermediate chain length
 	// (PKI_MAX_PATH_LENGTH, default 3).
 	MaxPathLength int
+	// MaxCertificates bounds the peer chain including the target.
+	MaxCertificates int
 	// AllowLegacyV1Intermediates permits v1/v2 intermediate CA certificates
 	// (PKI_ALLOW_LEGACY_V1_CA, default false).
 	AllowLegacyV1Intermediates bool
@@ -62,9 +64,9 @@ type Config struct {
 func DefaultConfig() Config {
 	return Config{
 		HardenedPolicy: true,
-		MaxPathLength:  x509.DefaultMaxPathLength,
-		ASN1Limits:     asn1.DefaultLimits(),
-		PEMLimits:      pem.DefaultLimits(),
+		MaxPathLength:  x509.DefaultMaxPathLength, MaxCertificates: 100,
+		ASN1Limits: asn1.DefaultLimits(),
+		PEMLimits:  pem.DefaultLimits(),
 	}
 }
 
@@ -75,6 +77,7 @@ func (c *Config) readFrom(env *config.Env) {
 	c.TrustAnchorsPEM = env.String("PKI_TRUST_ANCHORS_PEM", c.TrustAnchorsPEM)
 	c.TrustAnchorsFile = env.String("PKI_TRUST_ANCHORS_FILE", c.TrustAnchorsFile)
 	c.HardenedPolicy = env.Bool("PKI_HARDENED_POLICY", c.HardenedPolicy)
+	c.MaxCertificates = env.Int("PKI_MAX_CERTIFICATES", c.MaxCertificates)
 	c.MaxPathLength = env.Int("PKI_MAX_PATH_LENGTH", c.MaxPathLength)
 	c.AllowLegacyV1Intermediates = env.Bool("PKI_ALLOW_LEGACY_V1_CA", c.AllowLegacyV1Intermediates)
 	if raw := strings.TrimSpace(env.String("PKI_ADDITIONAL_CRITICAL_EXTENSIONS", "")); raw != "" {
@@ -95,6 +98,9 @@ func (c *Config) readFrom(env *config.Env) {
 
 // Validate checks that configuration bounds and extension OIDs are valid.
 func (c Config) Validate() error {
+	if c.MaxCertificates < 1 {
+		return errors.New("MaxCertificates must be positive")
+	}
 	if c.MaxPathLength < 0 {
 		return errors.New("MaxPathLength must not be negative")
 	}

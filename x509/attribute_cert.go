@@ -260,38 +260,39 @@ func (h *Holder) Identifies(cert *Certificate) (bool, error) {
 	if h == nil || cert == nil {
 		return false, nil
 	}
-	if h.BaseCertificateID != nil {
-		if h.BaseCertificateID.Serial.Cmp(cert.TBSCertificate().SerialNumber()) != 0 {
+	t := cert.TBSCertificate()
+	if id := h.BaseCertificateID; id != nil {
+		if id.Serial == nil || id.Issuer == nil || id.Serial.Cmp(t.SerialNumber()) != 0 {
 			return false, nil
 		}
-		for _, gn := range h.BaseCertificateID.Issuer.AllOf(TagDirectoryName) {
-			eq, err := gn.DirectoryName().Equals(cert.TBSCertificate().Issuer())
-			if err != nil {
-				return false, err
-			}
-			if eq {
-				return true, nil
+		dn, err := id.Issuer.FirstOf(TagDirectoryName)
+		if err != nil {
+			return false, nil
+		}
+		if ok, err := dn.DirectoryName().Equals(t.Issuer()); err != nil || !ok {
+			return false, err
+		}
+		if uid := id.IssuerUID; uid != nil {
+			got := t.IssuerUniqueID()
+			if got == nil || got.UnusedBits() != uid.UnusedBits() || !bytes.Equal(got.Bytes(), uid.Bytes()) {
+				return false, nil
 			}
 		}
+	}
+	if h.EntityName == nil {
+		return h.BaseCertificateID != nil, nil
+	}
+	dn, err := h.EntityName.FirstOf(TagDirectoryName)
+	if err != nil {
 		return false, nil
 	}
-	if h.EntityName != nil {
-		for _, gn := range h.EntityName.AllOf(TagDirectoryName) {
-			eq, err := gn.DirectoryName().Equals(cert.TBSCertificate().Subject())
-			if err != nil {
-				return false, err
-			}
-			if eq {
-				return true, nil
-			}
-		}
-		if san, ok := cert.TBSCertificate().Extensions().SubjectAlternativeName(); ok {
-			for _, want := range h.EntityName.All() {
-				for _, got := range san.Names().AllOf(want.Tag()) {
-					if want.String() == got.String() {
-						return true, nil
-					}
-				}
+	if ok, err := dn.DirectoryName().Equals(t.Subject()); err != nil || ok {
+		return ok, err
+	}
+	if san, ok := t.Extensions().SubjectAlternativeName(); ok {
+		for _, alt := range san.Names().AllOf(TagDirectoryName) {
+			if ok, err := dn.DirectoryName().Equals(alt.DirectoryName()); err != nil || ok {
+				return ok, err
 			}
 		}
 	}
@@ -570,7 +571,10 @@ func AttributeCertificateInfoFromASN1(seq *asn1.Sequence) (*AttributeCertificate
 	idx := 7
 	if seq.Has(idx, asn1.TagBitString) {
 		el, _ := seq.At(idx)
-		info.issuerUniqueID, _ = el.AsBitString()
+		info.issuerUniqueID, err = el.AsBitString()
+		if err != nil {
+			return nil, ErrInvalidAttributeCert
+		}
 		idx++
 	}
 	if seq.Has(idx, asn1.TagSequence) {
@@ -847,8 +851,9 @@ func ValidateAttributeCertificate(ac *AttributeCertificate, cfg ACValidationConf
 	}
 	pathCfg := cfg.PathConfig
 	if pathCfg == nil {
-		pathCfg = DefaultPathValidationConfig().WithDateTime(evalTime)
+		pathCfg = DefaultPathValidationConfig()
 	}
+	pathCfg = pathCfg.WithDateTime(evalTime)
 	// 1. Validate holder certification path and holder identity.
 	if cfg.HolderPath == nil {
 		return fmt.Errorf("%w: holder certification path is required", ErrACValidation)
@@ -927,15 +932,35 @@ func ValidateAttributeCertificate(ac *AttributeCertificate, cfg ACValidationConf
 	return nil
 }
 
+func sameTargetName(a, b *GeneralName) bool {
+	if a.Tag() != b.Tag() {
+		return false
+	}
+	x, err := a.ToASN1()
+	if err != nil {
+		return false
+	}
+	y, err := b.ToASN1()
+	if err != nil {
+		return false
+	}
+	left, err := x.ToDER()
+	if err != nil {
+		return false
+	}
+	right, err := y.ToDER()
+	return err == nil && bytes.Equal(left, right)
+}
+
 func matchesAnyTargetGroup(ti *TargetInformationExtension, configured []Target) bool {
-	if len(ti.Groups()) == 0 {
-		return true
+	if ti == nil || len(ti.Groups()) == 0 {
+		return false
 	}
 	for _, group := range ti.Groups() {
 		for _, want := range group {
 			for _, have := range configured {
 				if want.Type == have.Type && want.Name != nil && have.Name != nil &&
-					want.Name.Tag() == have.Name.Tag() && want.Name.String() == have.Name.String() {
+					sameTargetName(want.Name, have.Name) {
 					return true
 				}
 			}

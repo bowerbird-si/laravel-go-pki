@@ -169,6 +169,9 @@ func (s *Service) ValidateCertificate(target *x509.Certificate, intermediates *x
 	if s.anchors == nil || s.anchors.Len() == 0 {
 		return nil, fmt.Errorf("%w: no trust anchors configured", x509.ErrPathValidation)
 	}
+	if intermediates != nil && intermediates.Len() >= s.config.MaxCertificates {
+		return nil, x509.ErrPathBuilding
+	}
 	path, err := x509.BuildCertificationPathToTarget(target, s.anchors, intermediates)
 	if err != nil {
 		return nil, err
@@ -179,7 +182,11 @@ func (s *Service) ValidateCertificate(target *x509.Certificate, intermediates *x
 // ValidatePEMChain parses a peer-supplied PEM bundle (leaf first, followed by
 // optional intermediates) and validates the leaf against the configured trust store.
 func (s *Service) ValidatePEMChain(chainPEM string) (*x509.PathValidationResult, error) {
-	bundle, err := pem.BundleFromStringWithLimits(chainPEM, s.config.PEMLimits)
+	limits := s.config.PEMLimits
+	if limits.MaxBlocks <= 0 || limits.MaxBlocks > s.config.MaxCertificates {
+		limits.MaxBlocks = s.config.MaxCertificates
+	}
+	bundle, err := pem.BundleFromStringWithLimits(chainPEM, limits)
 	if err != nil {
 		return nil, err
 	}

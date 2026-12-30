@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"crypto"
 	"crypto/rsa"
-	"crypto/x509"
+
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"fmt"
@@ -111,7 +111,11 @@ func verifyPSS(data []byte, sig *Signature, key *PublicKeyInfo, algo *AlgorithmI
 			return false, nil
 		}
 	}
-	pk, err := x509.ParsePKCS1PublicKey(key.bits.Bytes())
+	rk, err := key.RSAPublicKey()
+	if err != nil {
+		return false, err
+	}
+	pk, err := rk.Stdlib()
 	if err != nil {
 		return false, ErrInvalidKey
 	}

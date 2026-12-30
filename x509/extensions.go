@@ -865,38 +865,35 @@ func generalSubtreeFromASN1(seq *asn1.Sequence) (GeneralSubtree, error) {
 	if err != nil {
 		return GeneralSubtree{}, fmt.Errorf("%w: %v", ErrInvalidExtension, err)
 	}
-	st := GeneralSubtree{Base: base}
-	if seq.HasTagged(0) {
-		t0, _ := seq.GetTagged(0)
-		imp, err := t0.Implicit(asn1.TagInteger)
-		if err != nil {
-			return GeneralSubtree{}, fmt.Errorf("%w: %v", ErrInvalidExtension, err)
-		}
-		iv, err := imp.AsInteger()
-		if err != nil {
-			return GeneralSubtree{}, fmt.Errorf("%w: %v", ErrInvalidExtension, err)
-		}
-		v, err := iv.Int()
-		if err != nil || v < 0 {
-			return GeneralSubtree{}, fmt.Errorf("%w: GeneralSubtree minimum must be non-negative", ErrInvalidExtension)
-		}
-		st.Min = v
+	if base.Tag() == TagIPAddress && len(base.Mask()) == 0 {
+		return GeneralSubtree{}, ErrInvalidExtension
 	}
-	if seq.HasTagged(1) {
-		t1, _ := seq.GetTagged(1)
-		imp, err := t1.Implicit(asn1.TagInteger)
+	st := GeneralSubtree{Base: base}
+	next := 0
+	for i := 1; i < seq.Len(); i++ {
+		el, _ := seq.At(i)
+		t, err := el.AsTagged()
+		if err != nil || t.TypeClass() != asn1.ClassContextSpecific || t.Tag() < next || t.Tag() > 1 {
+			return GeneralSubtree{}, ErrInvalidExtension
+		}
+		next = t.Tag() + 1
+		imp, err := t.Implicit(asn1.TagInteger)
 		if err != nil {
-			return GeneralSubtree{}, fmt.Errorf("%w: %v", ErrInvalidExtension, err)
+			return GeneralSubtree{}, ErrInvalidExtension
 		}
 		iv, err := imp.AsInteger()
 		if err != nil {
-			return GeneralSubtree{}, fmt.Errorf("%w: %v", ErrInvalidExtension, err)
+			return GeneralSubtree{}, ErrInvalidExtension
 		}
 		v, err := iv.Int()
 		if err != nil || v < 0 {
-			return GeneralSubtree{}, fmt.Errorf("%w: GeneralSubtree maximum must be non-negative", ErrInvalidExtension)
+			return GeneralSubtree{}, ErrInvalidExtension
 		}
-		st.Max = &v
+		if t.Tag() == 0 {
+			st.Min = v
+		} else {
+			st.Max = &v
+		}
 	}
 	return st, nil
 }

@@ -327,8 +327,8 @@ func (k *RSAPublicKey) PublicKeyInfo() (*PublicKeyInfo, error) {
 
 // Stdlib returns *rsa.PublicKey.
 func (k *RSAPublicKey) Stdlib() (*rsa.PublicKey, error) {
-	if !k.publicExponent.IsInt64() || k.publicExponent.Int64() <= 0 || k.publicExponent.Int64() > int64(^uint(0)>>1) {
-		return nil, fmt.Errorf("%w: RSA public exponent out of range", ErrInvalidKey)
+	if k.BitLen() > 8192 || k.publicExponent.BitLen() > 31 || k.publicExponent.Bit(0) == 0 || k.publicExponent.Cmp(big.NewInt(3)) < 0 {
+		return nil, fmt.Errorf("%w: unsupported RSA key size or exponent", ErrInvalidKey)
 	}
 	return &rsa.PublicKey{
 		N: k.Modulus(),

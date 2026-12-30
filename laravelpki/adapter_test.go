@@ -77,6 +77,7 @@ func TestLaravelAdapterEndToEnd(t *testing.T) {
 		"PKI_TRUST_ANCHORS_PEM": rootPEM,
 		"PKI_HARDENED_POLICY":   "true",
 		"PKI_MAX_PATH_LENGTH":   "3",
+		"PKI_MAX_CERTIFICATES":  "1",
 	})
 
 	pkg := laravelpki.New(func(cfg *laravelpki.Config) {
@@ -91,6 +92,9 @@ func TestLaravelAdapterEndToEnd(t *testing.T) {
 			Bare: func(r *routing.Router, _ *config.Config) {
 				r.Post("/pki/verify-cert", func(req *web.Request) *web.Response {
 					svc := laravelpki.From(req.Context())
+					if _, limitErr := svc.ValidatePEMChain(leafPEM + "\n" + leafPEM); limitErr == nil {
+						t.Error("expected configured certificate limit")
+					}
 					res, err := svc.ValidatePEMChain(leafPEM)
 					if err != nil {
 						resp := web.JSON(map[string]any{"error": err.Error()})
@@ -137,6 +141,9 @@ func TestLaravelAdapterEndToEnd(t *testing.T) {
 
 func TestConfigValidation(t *testing.T) {
 	bad := laravelpki.DefaultConfig()
+	if bad.MaxCertificates != 100 {
+		t.Fatal("certificate default")
+	}
 	bad.MaxPathLength = -1
 	if err := bad.Validate(); err == nil {
 		t.Fatalf("expected error for negative MaxPathLength")

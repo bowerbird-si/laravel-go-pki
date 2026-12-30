@@ -21,3 +21,9 @@ Use `AlgorithmIdentifier.PSSParameters` to inspect RSA-PSS parameters. Verificat
 Use `HostNameMatcher` separately from path validation. Legacy common-name fallback is opt-in. Subject email addresses are checked when the subject alternative name extension is missing. Enable the email option to check them even when the extension exists. The path options for constraining common-name hosts and subject email addresses also default to off. Leave trust-anchor enforcement unset for PHP’s original behavior, or explicitly enable or disable anchor constraints. Use `UserConstrainedPolicies` for policies in the trust anchor’s domain. Attribute certificate object-digest checking is opt-in.
 
 Both ports represent some attribute values as generic X.501 or ASN.1 values. Like the PHP package, they expose CRL distribution points and can round-trip CRLs as DER. They do not issue CRLs or check revocation.
+
+## Input limits and evaluation time
+
+The Laravel adapter accepts up to 100 peer certificates including the leaf. Set `PKI_MAX_CERTIFICATES` to change this limit. OID and relative OID content is limited to 1,024 bytes. Decimal REAL text is limited to 256 bytes. RSA verification accepts at most 8,192 modulus bits and odd public exponents from 3 through 2,147,483,647.
+
+Rust verifies secp256k1 ECDSA signatures. The Go backend does not support this curve. Both ports evaluate certificate paths at validation time unless a time is supplied. Attribute certificate validation uses one evaluation time for both paths and requires a holder identifier even when checking an object digest.

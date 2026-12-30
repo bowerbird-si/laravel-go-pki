@@ -806,6 +806,9 @@ func encodeOIDSubIDs(subids []*big.Int) []byte {
 }
 
 func decodeOIDSubIDs(data []byte) ([]*big.Int, error) {
+	if len(data) > 1024 {
+		return nil, fmt.Errorf("%w: OID exceeds 1024 bytes", ErrDecode)
+	}
 	var subids []*big.Int
 	idx := 0
 	for idx < len(data) {

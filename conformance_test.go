@@ -1023,7 +1023,11 @@ func TestConformanceX509CSRAndAC(t *testing.T) {
 				if err != nil {
 					t.Fatalf("case %s: CSR parse: %v", id, err)
 				}
-				checkFixtureExtensions(t, csr.Info().ExtensionRequest(), out)
+				requested, err := csr.Info().ExtensionRequest()
+				if err != nil {
+					t.Fatal(err)
+				}
+				checkFixtureExtensions(t, requested, out)
 				if csr.Info().Version() != intField(out, "version") || csr.SignatureAlgorithm().OID() != strField(out, "signature_algo_oid") ||
 					hex.EncodeToString(csr.Info().SubjectPublicKeyInfo().KeyIdentifier()) != strField(out, "spki_key_id_hex") {
 					t.Fatal("CSR version, signature algorithm or key identifier differs")
@@ -1152,7 +1156,7 @@ func TestConformanceX509CSRAndAC(t *testing.T) {
 				cfg := x509.ACValidationConfig{
 					HolderPath:     holderPath,
 					IssuerPath:     issuerPath,
-					PathConfig:     x509.DefaultPathValidationConfig().WithDateTime(evalTime).WithTrustAnchor(taCert),
+					PathConfig:     x509.DefaultPathValidationConfig().WithDateTime(evalTime.AddDate(-50, 0, 0)).WithTrustAnchor(taCert),
 					EvaluationTime: evalTime,
 				}
 				if aaPEMs := strSliceField(tc, "trusted_aa_pems"); len(aaPEMs) > 0 {
@@ -1369,4 +1373,47 @@ func TestConformanceModern(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPathCandidatesAndHolder(t *testing.T) {
+	for _, tc := range loadFixtureCases(t, "x509_path.json") {
+		if strField(tc, "id") != "path-build-3-cert-chain" {
+			continue
+		}
+		target := parseCertPEMSlice(t, []string{strField(tc, "target_pem")})[0]
+		root := parseCertPEMSlice(t, strSliceField(tc, "trust_anchors_pems"))[0]
+		mid := parseCertPEMSlice(t, strSliceField(tc, "intermediates_pems"))[0]
+		paths, err := x509.BuildAllPathsToTarget(target, x509.NewCertificateBundle(root, mid), x509.NewCertificateBundle(mid))
+		if err != nil || len(paths) != 2 || paths[0].Len() != 2 || paths[1].Len() != 3 {
+			t.Fatalf("paths %d: %v", len(paths), err)
+		}
+		many := make([]*x509.Certificate, 101)
+		for i := range many {
+			many[i] = mid
+		}
+		if _, err := x509.BuildAllPathsToTarget(target, x509.NewCertificateBundle(many...), nil); !errors.Is(err, x509.ErrPathBuilding) {
+			t.Fatal("path count")
+		}
+		id, err := x509.IssuerSerialFromCertificate(target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := &x509.Holder{BaseCertificateID: id}
+		if ok, err := h.Identifies(target); !ok || err != nil {
+			t.Fatal("issuer serial")
+		}
+		dn, _ := x501.NameFromString("CN=Other Test")
+		name, _ := x509.NewDirectoryName(dn)
+		h.EntityName = x509.NewGeneralNames(name)
+		if ok, _ := h.Identifies(target); ok {
+			t.Fatal("contradictory entity")
+		}
+		h.EntityName = nil
+		id.IssuerUID = asn1.NewBitString([]byte{1}, 0)
+		if ok, _ := h.Identifies(target); ok {
+			t.Fatal("issuer UID")
+		}
+		return
+	}
+	t.Fatal("missing chain")
 }

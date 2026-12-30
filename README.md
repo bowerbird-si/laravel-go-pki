@@ -95,7 +95,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 - **`crypto.ml_dsa`** uses the RFC 9881 seed form for signing and public key derivation.
 - **`crypto.pss`** verifies signatures with matching message and MGF1 hashes and a positive salt length. See [PHP 1.7 compatibility](docs/php-1-7.md).
 - **BER indefinite-length encodings (`asn1.indefinite_length`):** rejected (`0x80` returns `asn1.ErrDecode`) across all DER decoders as strict-DER security hardening.
-- **Explicit CSR extension allowlist (`x509.tbs_from_csr`):** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 9 CA-privilege OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
+- **Explicit CSR extension allowlist (`x509.tbs_from_csr`):** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 12 issuer-controlled OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
 - **Hardened validation preset:** `x509.HardenedPathValidationConfig()` (default in `laravelpki`) rejects SHA-1, RSA keys smaller than 2048 bits, and EC keys smaller than 224 bits; `x509.DefaultPathValidationConfig()` matches upstream PHP fixture defaults.
 
 ## Installation and configuration
@@ -113,7 +113,7 @@ See the [guide](https://oss.bowerbird.si/go-pki/docs/) for configuration options
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-45 tests · 224 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
+52 tests · 224 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

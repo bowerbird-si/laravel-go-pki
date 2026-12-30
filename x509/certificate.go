@@ -33,7 +33,9 @@ const (
 
 // ForbiddenCSRExtensions lists extension OIDs that TBSCertificateFromCSR never
 // copies from an untrusted CSR (matching upstream TBSCertificate::FORBIDDEN_CSR_EXTENSIONS).
-var ForbiddenCSRExtensions = []string{
+var ForbiddenCSRExtensions = slices.Clone(issuerExtensions)
+
+var issuerExtensions = []string{
 	OIDExtBasicConstraints,
 	OIDExtKeyUsage,
 	OIDExtExtendedKeyUsage,
@@ -42,7 +44,7 @@ var ForbiddenCSRExtensions = []string{
 	OIDExtPolicyMappings,
 	OIDExtInhibitAnyPolicy,
 	OIDExtCertificatePolicies,
-	OIDExtAuthorityKeyIdentifier,
+	OIDExtAuthorityKeyIdentifier, OIDExtSubjectKeyIdentifier, OIDExtCRLDistributionPoints, OIDExtAuthorityInfoAccess,
 }
 
 // Time encodes an RFC 5280 §4.1.2.5 Time CHOICE: UTCTime for years < 2050,
@@ -177,16 +179,20 @@ func TBSCertificateFromCSR(
 		return nil, fmt.Errorf("%w: nil certification request", ErrInvalidCSR)
 	}
 	for _, oid := range allowedExtensionOIDs {
-		if slices.Contains(ForbiddenCSRExtensions, oid) {
+		if slices.Contains(issuerExtensions, oid) {
 			return nil, fmt.Errorf("%w: %s cannot be copied from a CSR", ErrForbiddenExtension, oid)
 		}
 	}
 	info := cr.Info()
 	tbs := NewTBSCertificate(info.Subject(), info.SubjectPublicKeyInfo(), issuer, validity)
 	var copied []Extension
-	if reqExts := info.ExtensionRequest(); reqExts != nil && len(allowedExtensionOIDs) > 0 {
+	reqExts, err := info.ExtensionRequest()
+	if err != nil {
+		return nil, err
+	}
+	if reqExts != nil && len(allowedExtensionOIDs) > 0 {
 		for _, ext := range reqExts.All() {
-			if slices.Contains(ForbiddenCSRExtensions, ext.OID()) {
+			if slices.Contains(issuerExtensions, ext.OID()) {
 				continue
 			}
 			if !slices.Contains(allowedExtensionOIDs, ext.OID()) {
@@ -797,15 +803,16 @@ func (b *CertificateBundle) AllBySubjectKeyID(keyID []byte) []*Certificate {
 	if b == nil || len(keyID) == 0 {
 		return nil
 	}
-	var out []*Certificate
+	var computed, declared []*Certificate
 	for _, c := range b.certs {
-		if ski, ok := c.TBSCertificate().Extensions().SubjectKeyIdentifier(); ok {
-			if bytes.Equal(ski.KeyID(), keyID) {
-				out = append(out, c)
-			}
+		t := c.TBSCertificate()
+		if bytes.Equal(t.SubjectPublicKeyInfo().KeyIdentifier(), keyID) {
+			computed = append(computed, c)
+		} else if ski, ok := t.Extensions().SubjectKeyIdentifier(); ok && bytes.Equal(ski.KeyID(), keyID) {
+			declared = append(declared, c)
 		}
 	}
-	return out
+	return append(computed, declared...)
 }
 
 // CertificateChain holds an ordered chain from end-entity (index 0) to root (last).
