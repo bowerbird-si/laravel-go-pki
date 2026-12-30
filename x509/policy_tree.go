@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package x509
 
@@ -353,4 +353,30 @@ func (t *policyTree) policiesAtDepth(depth int) []PolicyInformation {
 		out = append(out, PolicyInformation{OID: n.validPolicy, Qualifiers: slices.Clone(n.qualifiers)})
 	}
 	return out
+}
+
+func (t *policyTree) anchorDomain(n int) []PolicyInformation {
+	if t == nil || t.root == nil {
+		return nil
+	}
+	parents := []*policyNode{t.root}
+	seen := make(map[string]bool)
+	var policies []PolicyInformation
+	for depth := 1; depth <= n && len(parents) > 0; depth++ {
+		var next []*policyNode
+		for _, parent := range parents {
+			for _, child := range parent.children {
+				if child.validPolicy == OIDAnyPolicy && depth < n {
+					next = append(next, child)
+					continue
+				}
+				if !seen[child.validPolicy] {
+					policies = append(policies, PolicyInformation{OID: child.validPolicy, Qualifiers: slices.Clone(child.qualifiers)})
+					seen[child.validPolicy] = true
+				}
+			}
+		}
+		parents = next
+	}
+	return policies
 }

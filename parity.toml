@@ -4,21 +4,21 @@ schema = 1
 
 [upstream]
 package = "spomky-labs/pki-framework"
-version = "1.6.4"
-commit = "7768557b0dfce77f4be5fa45085fedf195b3b589"
+version = "1.7.0"
+commit = "1b1f82dcc32c7d88257d73262899748160bbf135"
 license = "MIT"
 url = "https://github.com/Spomky-Labs/pki-framework"
 
 [fixtures]
 # The fixtures come from their owner, the Rust port of spomky-labs/pki-framework.
 # `scripts/kit parity sync` copies them into `path`; ability ids are shared.
-count = 204
-source = "github.com/bowerbird-si/laravel-rust-pki@8aa312873c2c830ec7d772643ffbd7a2386c676e:conformance/fixtures"
+count = 224
+source = "github.com/bowerbird-si/laravel-rust-pki@4a062b1f2098a3f30a2b4d772c5bca7e059bfe46:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
 level = "full"
-verified = 2026-12-16
+verified = 2026-12-30
 
 [[ability]]
 id = "asn1.identifier_and_length"
@@ -512,3 +512,34 @@ tests = [
   "testdata/conformance/x509_path.json#policy-tree-mapped-ok",
   "testdata/conformance/x509_path.json#policy-tree-err-inhibit-mapping",
 ]
+
+[[ability]]
+id = "x509.host_name"
+upstream = "HostNameMatcher::matches"
+status = "covered"
+core = false
+tests = ["conformance_test.go::TestConformanceModern", "testdata/conformance/modern.json#host-0"]
+
+[[ability]]
+id = "crypto.pss"
+upstream = "RSASSAPSSVerifier::verify"
+status = "diverged"
+reason = "The native verifiers require matching message and MGF1 hashes and a positive salt length."
+core = false
+tests = ["conformance_test.go::TestConformanceModern", "testdata/conformance/modern.json#pss-sha256"]
+
+[[ability]]
+id = "crypto.ml_dsa"
+upstream = "MLDSAPrivateKey and MLDSAPublicKey"
+status = "diverged"
+reason = "Signing and derivation use RFC 9881 seed keys because the shared backend profile does not import expanded-only private keys."
+core = false
+tests = ["cryptotypes/modern_test.go::TestMLDSASeedKeys"]
+
+[[ability]]
+id = "crypto.encrypted_pkcs8"
+upstream = "EncryptedPrivateKeyInfo and PBES2"
+status = "diverged"
+reason = "Both ports bound PBKDF2 inputs and import AES-CBC and 3DES-CBC envelopes. Single DES and RC2 are excluded."
+core = false
+tests = ["cryptotypes/modern_test.go::TestEncryptedKeyRoundTrip"]

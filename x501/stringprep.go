@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package x501 implements ITU-T X.501 Distinguished Names, X.520 attribute
 // types and values, RFC 2253 / RFC 4514 DN parsing, and RFC 4518 string

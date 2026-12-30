@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package x509
 
@@ -21,6 +21,9 @@ var (
 func assertSubtreeSupported(st GeneralSubtree) error {
 	if st.Base == nil {
 		return fmt.Errorf("%w: empty name constraint subtree", ErrPathValidation)
+	}
+	if st.Base.Tag() == TagIPAddress && len(st.Base.Mask()) == 0 {
+		return fmt.Errorf("%w: IP constraint requires a mask", ErrPathValidation)
 	}
 	switch st.Base.Tag() {
 	case TagRFC822Name, TagDNSName, TagDirectoryName, TagURI, TagIPAddress:

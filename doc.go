@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package pki is a Go port of spomky-labs/pki-framework: ASN.1 DER, PEM, X.509
 // certificates, CSRs, attribute certificates, and certification-path validation.

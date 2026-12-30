@@ -35,7 +35,7 @@ Seven Go fuzz targets (`FuzzASN1Decode`, `FuzzPEMDecode`, `FuzzDNParse`, `FuzzCe
 
 ## What the application must still do
 
-- **Revocation checking (CRL / OCSP):** `spomky-labs/pki-framework` 1.6.4 and `laravel-go-pki` parse CRL distribution point extensions but do not fetch, parse, or evaluate CRLs or OCSP responses. If your threat model requires revocation checking, implement CRL or OCSP verification alongside path validation.
+- **Revocation checking (CRL / OCSP):** `spomky-labs/pki-framework` 1.7.0 and `laravel-go-pki` parse CRL distribution point extensions but do not fetch, parse, or evaluate CRLs or OCSP responses. If your threat model requires revocation checking, implement CRL or OCSP verification alongside path validation.
 - **Hostname and identity matching:** RFC 5280 path validation verifies the certificate chain, constraints, policies, and validity window, not whether a leaf SAN matches a specific TLS hostname or application principal. Inspect `SubjectAlternativeName` or `Subject` after validation succeeds.
 - **CSR subject and SAN authorization:** `TBSCertificateFromCSR` blocks forbidden CA extensions and requires an explicit allowlist, but your CA must still authorize the requested subject DN and SAN entries before signing.
 - **Private key handling:** `laravelpki.Package.Register` adds `private_key`, `private_key_pem`, and `passphrase` to Laravel's `DontFlash` list so form errors do not echo secrets into sessions. Protect key storage, access control, and logging outside the package.

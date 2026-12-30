@@ -66,7 +66,7 @@ Assets protected:
 
 ## Non-goals and caller responsibilities
 
-- **Revocation (CRL / OCSP)**: Following upstream `spomky-labs/pki-framework` 1.6.4, `PathValidator` does **not** fetch CRLs or query OCSP responders. Applications requiring revocation checks must perform them separately.
+- **Revocation (CRL / OCSP)**: Following upstream `spomky-labs/pki-framework` 1.7.0, `PathValidator` does **not** fetch CRLs or query OCSP responders. Applications requiring revocation checks must perform them separately.
 - **CSR proof-of-possession**: `TBSCertificateFromCSR` does not verify the CSR signature automatically; issuers must call `csr.Verify(nil)` first.
 - **Hostname / TLS profile matching**: `PathValidator` validates the X.509 certification path per RFC 5280 §6.1; TLS server identity matching (RFC 6125) and EKU policy checks are the application's responsibility.
 - **Attribute Authority authorization**: Callers validating RFC 5755 attribute certificates should populate `ACValidationConfig.TrustedAttributeAuthorities` so only designated authorities are accepted.

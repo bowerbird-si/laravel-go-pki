@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package x509 implements X.509 public key certificates, RFC 5280 extensions,
 // PKCS#10 certification requests (CSRs), RFC 5755 attribute certificates,

@@ -24,7 +24,7 @@ equal, err := a.Equals(b)
 
 Package `x509` preserves exact wire DER bytes (`SignedDER`) for decoded certificates, CSRs, and attribute certificates so `Verify()` and `ToDER()` operate on the original signed bytes without re-encoding malleability.
 
-All 20 RFC 5280 / RFC 5755 extensions from `spomky-labs/pki-framework` 1.6.4 are supported:
+All 20 RFC 5280 / RFC 5755 extensions from `spomky-labs/pki-framework` 1.7.0 are supported:
 
 - `AuthorityKeyIdentifier`, `SubjectKeyIdentifier`, `KeyUsage`, `ExtendedKeyUsage`, `BasicConstraints`
 - `CertificatePolicies`, `PolicyMappings`, `PolicyConstraints`, `InhibitAnyPolicy`

@@ -79,7 +79,7 @@ func TestPEMBundleRoundTripAndLimits(t *testing.T) {
 	p2 := New(TypePrivateKey, []byte{4, 5, 6})
 	bundle := NewBundle(p1).WithPEMs(p2)
 
-	encoded := bundle.String()
+	encoded := bundle.Encode()
 	parsed, err := BundleFromString(encoded)
 	if err != nil {
 		t.Fatalf("BundleFromString failed: %v", err)

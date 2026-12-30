@@ -1,6 +1,7 @@
 package pki_test
 
 import (
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -406,8 +407,8 @@ func TestConformancePEM(t *testing.T) {
 				if hex.EncodeToString(p.Data()) != strField(out, "data_hex") {
 					t.Fatalf("case %s: data mismatch", id)
 				}
-				if p.String() != strField(out, "reencoded") {
-					t.Fatalf("case %s: reencoded = %q, want %q", id, p.String(), strField(out, "reencoded"))
+				if p.Encode() != strField(out, "reencoded") {
+					t.Fatalf("case %s: reencoded = %q, want %q", id, p.Encode(), strField(out, "reencoded"))
 				}
 
 			case "pem_bundle_parse":
@@ -424,7 +425,7 @@ func TestConformancePEM(t *testing.T) {
 				if b.Len() != intField(out, "count") {
 					t.Fatalf("case %s: count = %d, want %d", id, b.Len(), intField(out, "count"))
 				}
-				if b.String() != strField(out, "reencoded") {
+				if b.Encode() != strField(out, "reencoded") {
 					t.Fatalf("case %s: reencoded mismatch", id)
 				}
 
@@ -1254,6 +1255,9 @@ func TestConformanceX509Path(t *testing.T) {
 				if dt := strField(tc, "date_time"); dt != "" {
 					cfg = cfg.WithDateTime(parseFixtureTime(t, dt))
 				}
+				if enabled, ok := tc["enforce_anchor"].(bool); ok {
+					cfg = cfg.WithTrustAnchorConstraintsEnforced(enabled).WithSubjectEmailAddressesConstrained(boolField(tc, "subject_email")).WithCommonNameHostsConstrained(boolField(tc, "common_name"))
+				}
 				if ta := strField(tc, "trust_anchor_pem"); ta != "" {
 					p, _ := pem.FromString(ta)
 					c, _ := x509.CertificateFromPEM(p)
@@ -1297,6 +1301,13 @@ func TestConformanceX509Path(t *testing.T) {
 				if want := strSliceField(out, "policies"); !slices.Equal(policies, want) {
 					t.Fatalf("policies = %v, want %v", policies, want)
 				}
+				var anchor []string
+				for _, policy := range res.UserConstrainedPolicies() {
+					anchor = append(anchor, policy.OID)
+				}
+				if want := strSliceField(out, "anchor_policies"); !slices.Equal(anchor, want) {
+					t.Fatalf("anchor policies = %v, want %v", anchor, want)
+				}
 
 			default:
 				t.Fatalf("unhandled x509_path op %q", op)
@@ -1320,4 +1331,34 @@ func parseCertPEMSlice(t *testing.T, pems []string) []*x509.Certificate {
 		out[i] = c
 	}
 	return out
+}
+
+func TestConformanceModern(t *testing.T) {
+	for _, tc := range loadFixtureCases(t, "modern.json") {
+		t.Run(strField(tc, "id"), func(t *testing.T) {
+			raw, err := base64.StdEncoding.DecodeString(strField(tc, "cert_der"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			cert, err := x509.CertificateFromDER(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out := mapField(tc, "out")
+			switch strField(tc, "op") {
+			case "host_match":
+				got, err := (x509.HostNameMatcher{}).WithLegacyCommonNameFallback(boolField(tc, "legacy")).Matches(cert, strField(tc, "host"))
+				if (err == nil) != boolField(out, "ok") || err == nil && got != boolField(out, "matches") {
+					t.Fatalf("match = %t, %v, want %v", got, err, out)
+				}
+			case "pss_verify":
+				got, err := cert.Verify(cert.TBSCertificate().SubjectPublicKeyInfo(), nil)
+				if err != nil || !boolField(out, "ok") || got != boolField(out, "verified") {
+					t.Fatalf("verify = %t, %v, want %v", got, err, out)
+				}
+			default:
+				t.Fatal("unknown operation")
+			}
+		})
+	}
 }

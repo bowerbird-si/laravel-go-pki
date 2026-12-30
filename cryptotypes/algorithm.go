@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package cryptotypes implements ASN.1 cryptographic structures: algorithm
 // identifiers, asymmetric public/private keys, signatures, and a stdlib-backed
@@ -183,12 +183,13 @@ var CurveOrderBits = map[string]int{
 }
 
 var algorithmNames = map[string]string{
-	OIDRSAEncryption:           "rsaEncryption",
-	OIDRSASSAPSSEncryption:     "rsassaPss",
-	OIDECPublicKey:             "ecPublicKey",
-	OIDX25519:                  "id-X25519",
-	OIDX448:                    "id-X448",
-	OIDEd25519:                 "id-Ed25519",
+	OIDRSAEncryption:       "rsaEncryption",
+	OIDRSASSAPSSEncryption: "rsassaPss",
+	OIDECPublicKey:         "ecPublicKey",
+	OIDX25519:              "id-X25519",
+	OIDX448:                "id-X448",
+	OIDEd25519:             "id-Ed25519",
+	OIDMLDSA44:             "id-ml-dsa-44", OIDMLDSA65: "id-ml-dsa-65", OIDMLDSA87: "id-ml-dsa-87",
 	OIDEd448:                   "id-Ed448",
 	OIDMD2WithRSAEncryption:    "md2WithRSAEncryption",
 	OIDMD4WithRSAEncryption:    "md4WithRSAEncryption",
@@ -247,6 +248,9 @@ func NewAlgorithmIdentifier(oid string, params asn1.Element) (*AlgorithmIdentifi
 		u := asn1.Wrap(params)
 		ai.params = &u
 	}
+	if err := ai.validateKnownParams(); err != nil {
+		return nil, err
+	}
 	return ai, nil
 }
 
@@ -256,11 +260,8 @@ func RSAEncryption() *AlgorithmIdentifier {
 	return &AlgorithmIdentifier{oid: OIDRSAEncryption, params: &u}
 }
 
-// RSAPSS returns the rsassaPss encryption algorithm identifier (NULL parameters).
-func RSAPSS() *AlgorithmIdentifier {
-	u := asn1.NewNull().Unspecified()
-	return &AlgorithmIdentifier{oid: OIDRSASSAPSSEncryption, params: &u}
-}
+// RSAPSS returns the rsassaPss encryption algorithm identifier (unrestricted key).
+func RSAPSS() *AlgorithmIdentifier { return &AlgorithmIdentifier{oid: OIDRSASSAPSSEncryption} }
 
 // ECPublicKeyAlg returns the ecPublicKey algorithm identifier for namedCurve OID.
 func ECPublicKeyAlg(namedCurve string) (*AlgorithmIdentifier, error) {
@@ -296,7 +297,7 @@ func SignatureAlgorithm(oid string) (*AlgorithmIdentifier, error) {
 	case OIDSHA224WithRSAEncryption, OIDSHA256WithRSAEncryption,
 		OIDSHA384WithRSAEncryption, OIDSHA512WithRSAEncryption,
 		OIDECDSAWithSHA1, OIDECDSAWithSHA224, OIDECDSAWithSHA256,
-		OIDECDSAWithSHA384, OIDECDSAWithSHA512, OIDEd25519, OIDEd448:
+		OIDECDSAWithSHA384, OIDECDSAWithSHA512, OIDEd25519, OIDEd448, OIDMLDSA44, OIDMLDSA65, OIDMLDSA87:
 		return &AlgorithmIdentifier{oid: oid}, nil
 	default:
 		return nil, fmt.Errorf("%w: unknown signature OID %q", ErrUnsupportedAlgorithm, oid)
@@ -433,7 +434,12 @@ func AlgorithmIdentifierFromASN1(seq *asn1.Sequence) (*AlgorithmIdentifier, erro
 
 func (a *AlgorithmIdentifier) validateKnownParams() error {
 	switch a.oid {
-	case OIDRSAEncryption, OIDRSASSAPSSEncryption,
+	case OIDRSASSAPSSEncryption:
+		if a.params != nil {
+			_, err := a.PSSParameters()
+			return err
+		}
+	case OIDRSAEncryption,
 		OIDMD2WithRSAEncryption, OIDMD4WithRSAEncryption, OIDMD5WithRSAEncryption, OIDSHA1WithRSAEncryption,
 		OIDMD5, OIDHMACWithSHA1:
 		if a.params == nil {
@@ -450,8 +456,15 @@ func (a *AlgorithmIdentifier) validateKnownParams() error {
 				return fmt.Errorf("%w: %s parameters must be NULL or omitted", ErrInvalidAlgorithm, a.Name())
 			}
 		}
-	case OIDECDSAWithSHA1, OIDECDSAWithSHA224, OIDECDSAWithSHA256, OIDECDSAWithSHA384, OIDECDSAWithSHA512,
-		OIDEd25519, OIDEd448, OIDX25519, OIDX448:
+	case OIDECDSAWithSHA224, OIDECDSAWithSHA256, OIDECDSAWithSHA384, OIDECDSAWithSHA512:
+		if a.params != nil {
+			if _, err := a.params.AsNull(); err != nil {
+				return ErrInvalidAlgorithm
+			}
+			a.params = nil
+		}
+	case OIDECDSAWithSHA1,
+		OIDEd25519, OIDEd448, OIDX25519, OIDX448, OIDMLDSA44, OIDMLDSA65, OIDMLDSA87:
 		if a.params != nil {
 			return fmt.Errorf("%w: %s parameters must be omitted", ErrInvalidAlgorithm, a.Name())
 		}
@@ -630,7 +643,7 @@ func (a *AlgorithmIdentifier) IsSignatureAlgorithm() bool {
 		OIDSHA384WithRSAEncryption, OIDSHA512WithRSAEncryption,
 		OIDECDSAWithSHA1, OIDECDSAWithSHA224, OIDECDSAWithSHA256,
 		OIDECDSAWithSHA384, OIDECDSAWithSHA512,
-		OIDEd25519, OIDEd448:
+		OIDEd25519, OIDEd448, OIDMLDSA44, OIDMLDSA65, OIDMLDSA87:
 		return true
 	default:
 		return false
@@ -646,6 +659,8 @@ func (a *AlgorithmIdentifier) SupportsKeyAlgorithm(keyAlgo *AlgorithmIdentifier)
 		return false
 	}
 	switch a.oid {
+	case OIDRSASSAPSSEncryption:
+		return keyAlgo.oid == OIDRSAEncryption || keyAlgo.oid == OIDRSASSAPSSEncryption
 	case OIDMD2WithRSAEncryption, OIDMD4WithRSAEncryption, OIDMD5WithRSAEncryption,
 		OIDSHA1WithRSAEncryption, OIDSHA224WithRSAEncryption, OIDSHA256WithRSAEncryption,
 		OIDSHA384WithRSAEncryption, OIDSHA512WithRSAEncryption:
@@ -653,6 +668,8 @@ func (a *AlgorithmIdentifier) SupportsKeyAlgorithm(keyAlgo *AlgorithmIdentifier)
 	case OIDECDSAWithSHA1, OIDECDSAWithSHA224, OIDECDSAWithSHA256,
 		OIDECDSAWithSHA384, OIDECDSAWithSHA512:
 		return keyAlgo.oid == OIDECPublicKey
+	case OIDMLDSA44, OIDMLDSA65, OIDMLDSA87:
+		return a.oid == keyAlgo.oid
 	case OIDEd25519:
 		return keyAlgo.oid == OIDEd25519
 	case OIDEd448:

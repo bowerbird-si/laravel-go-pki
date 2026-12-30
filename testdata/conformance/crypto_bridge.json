@@ -5,7 +5,8 @@
         "php": "8.5.12",
         "packages": {
             "brick/math": "1.0.0",
-            "spomky-labs/pki-framework": "1.6.4"
+            "spomky-labs/pki-framework": "1.7.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0"
         }
     },
     "group": "crypto_bridge",

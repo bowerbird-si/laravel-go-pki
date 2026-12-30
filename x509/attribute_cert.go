@@ -1,9 +1,11 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package x509
 
 import (
 	"bytes"
+	"crypto"
+	"crypto/subtle"
 	"fmt"
 	"math/big"
 	"slices"
@@ -818,6 +820,8 @@ func (a *AttributeCertificate) Verify(pubKey *cryptotypes.PublicKeyInfo, engine 
 //
 // PHP equivalent: SpomkyLabs\Pki\X509\AttributeCertificate\Validation\ACValidationConfig.
 type ACValidationConfig struct {
+	// ObjectDigestInfoChecked additionally checks holder digests. Off by default.
+	ObjectDigestInfoChecked      bool
 	HolderPath                   *CertificationPath
 	IssuerPath                   *CertificationPath
 	PathConfig                   *PathValidationConfig
@@ -852,6 +856,9 @@ func ValidateAttributeCertificate(ac *AttributeCertificate, cfg ACValidationConf
 	holderRes, err := cfg.HolderPath.Validate(pathCfg, engine)
 	if err != nil {
 		return fmt.Errorf("%w: holder path invalid: %v", ErrACValidation, err)
+	}
+	if d := ac.Info().Holder().ObjectDigestInfo; cfg.ObjectDigestInfoChecked && d != nil && !d.IdentifiesPKC(holderRes.Certificate()) {
+		return fmt.Errorf("%w: holder digest mismatch", ErrACValidation)
 	}
 	held, err := ac.IsHeldBy(holderRes.Certificate())
 	if err != nil || !held {
@@ -935,4 +942,31 @@ func matchesAnyTargetGroup(ti *TargetInformationExtension, configured []Target) 
 		}
 	}
 	return false
+}
+
+// IdentifiesPKC checks the digest of the holder's SPKI or entire certificate.
+func (o *ObjectDigestInfo) IdentifiesPKC(cert *Certificate) bool {
+	if o == nil || cert == nil || o.OtherObjectTypeID != "" || o.ObjectDigest == nil || o.DigestAlgorithm == nil || o.ObjectDigest.UnusedBits() != 0 {
+		return false
+	}
+	hash := map[string]crypto.Hash{cryptotypes.OIDSHA1: crypto.SHA1, cryptotypes.OIDSHA224: crypto.SHA224, cryptotypes.OIDSHA256: crypto.SHA256, cryptotypes.OIDSHA384: crypto.SHA384, cryptotypes.OIDSHA512: crypto.SHA512}[o.DigestAlgorithm.OID()]
+	if !hash.Available() {
+		return false
+	}
+	var data []byte
+	var err error
+	switch o.DigestedObjectType {
+	case 0:
+		data, err = cert.TBSCertificate().SubjectPublicKeyInfo().ToDER()
+	case 1:
+		data, err = cert.ToDER()
+	default:
+		return false
+	}
+	if err != nil {
+		return false
+	}
+	h := hash.New()
+	h.Write(data)
+	return subtle.ConstantTimeCompare(h.Sum(nil), o.ObjectDigest.Bytes()) == 1
 }

@@ -55,10 +55,10 @@ func TestAlgorithmIdentifierRoundTripAndValidation(t *testing.T) {
 		t.Fatalf("expected omitted params to be preserved")
 	}
 
-	// ECDSA with NULL must be rejected
+	// ECDSA SHA-2 treats explicit NULL as absent in PHP 1.7.
 	seqBadEC := asn1.NewSequence(asn1.MustObjectIdentifier(OIDECDSAWithSHA256), asn1.NewNull())
-	if _, err := AlgorithmIdentifierFromASN1(seqBadEC); !errors.Is(err, ErrInvalidAlgorithm) {
-		t.Fatalf("expected ErrInvalidAlgorithm for ECDSA with NULL, got %v", err)
+	if got, err := AlgorithmIdentifierFromASN1(seqBadEC); err != nil || got.HasParams() {
+		t.Fatalf("expected absent ECDSA parameters, got %v", err)
 	}
 }
 

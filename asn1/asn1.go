@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package asn1 implements ITU-T X.690 ASN.1 Distinguished Encoding Rules (DER)
 // encoding and decoding with security bounds for untrusted input.

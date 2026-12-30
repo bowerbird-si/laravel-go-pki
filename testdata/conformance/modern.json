@@ -1,0 +1,250 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "brick/math": "1.0.0",
+            "spomky-labs/pki-framework": "1.7.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0"
+        }
+    },
+    "group": "modern",
+    "cases": [
+        {
+            "id": "host-0",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "test.example.test",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "host-1",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "TEST.example.test.",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "host-2",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "wild.example.test",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "host-3",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "a.b.example.test",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": false
+            }
+        },
+        {
+            "id": "host-4",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "192.0.2.1",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "host-5",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "2001:db8::1",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "host-6",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "192.0.2.2",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": false
+            }
+        },
+        {
+            "id": "host-7",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "cn.other.test",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": false
+            }
+        },
+        {
+            "id": "host-8",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "*.example.test",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-9",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "127.1",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-10",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "invalid host",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-11",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "1.2.3.999",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-12",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "-bad.test",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-13",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "a..test",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-14",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "host": "",
+            "legacy": false,
+            "out": {
+                "ok": false,
+                "error": {
+                    "type": "InvalidArgumentException",
+                    "message": "The host must be a host name or an IP address."
+                }
+            }
+        },
+        {
+            "id": "host-legacy-false",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIBVzCCAQmgAwIBAgICE4kwBQYDK2VwMEIxCzAJBgNVBAYTAkJFMRQwEgYDVQQKDAtFeGFtcGxlIE9yZzEdMBsGA1UEAwwUZWQyNTUxOS5leGFtcGxlLnRlc3QwHhcNMjYwMTAxMDAwMDAwWhcNMjcwMTAxMDAwMDAwWjBCMQswCQYDVQQGEwJCRTEUMBIGA1UECgwLRXhhbXBsZSBPcmcxHTAbBgNVBAMMFGVkMjU1MTkuZXhhbXBsZS50ZXN0MCowBQYDK2VwAyEAGBPMzJJIexGcw1ghsNGiSXSwBPYoUl8S3hA/iFiRLe6jIzAhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgKEMAUGAytlcANBAOUy6nevodmaOsdgCGtE7YeboegYwG+vrNFLiBtL9bIDrQhXRFZVjBc+lgRfw/8cujTtPxKMfW6asKveO4aV7gw=",
+            "host": "ed25519.example.test",
+            "legacy": false,
+            "out": {
+                "ok": true,
+                "matches": false
+            }
+        },
+        {
+            "id": "host-legacy-true",
+            "ability": "x509.host_name",
+            "op": "host_match",
+            "cert_der": "MIIBVzCCAQmgAwIBAgICE4kwBQYDK2VwMEIxCzAJBgNVBAYTAkJFMRQwEgYDVQQKDAtFeGFtcGxlIE9yZzEdMBsGA1UEAwwUZWQyNTUxOS5leGFtcGxlLnRlc3QwHhcNMjYwMTAxMDAwMDAwWhcNMjcwMTAxMDAwMDAwWjBCMQswCQYDVQQGEwJCRTEUMBIGA1UECgwLRXhhbXBsZSBPcmcxHTAbBgNVBAMMFGVkMjU1MTkuZXhhbXBsZS50ZXN0MCowBQYDK2VwAyEAGBPMzJJIexGcw1ghsNGiSXSwBPYoUl8S3hA/iFiRLe6jIzAhMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgKEMAUGAytlcANBAOUy6nevodmaOsdgCGtE7YeboegYwG+vrNFLiBtL9bIDrQhXRFZVjBc+lgRfw/8cujTtPxKMfW6asKveO4aV7gw=",
+            "host": "ed25519.example.test",
+            "legacy": true,
+            "out": {
+                "ok": true,
+                "matches": true
+            }
+        },
+        {
+            "id": "pss-sha256",
+            "ability": "crypto.pss",
+            "op": "pss_verify",
+            "cert_der": "MIIDmzCCAk+gAwIBAgIBKjBBBgkqhkiG9w0BAQowNKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASAwGDEWMBQGA1UEAwwNY24ub3RoZXIudGVzdDAeFw0yNjEyMzAwMTM3MDhaFw0yNzAxMjkwMTM3MDhaMBgxFjAUBgNVBAMMDWNuLm90aGVyLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDJdaOT/ZmWxr8Yqa3DQxUxYBNMalcJT6OsXJeW2uCeTJTabrKk11hC1jdP0X5FAgaRGiHN7I+nESS5n3wSAE5LGLMhoKbkmp1AzyM3Yz9AC4FgG0hA5zFR9qrYthynuK/5sk640fvqu2LiPvB3335eovAbm2pCuaT6I3+XlN7BQPN0hM4CNIFc9SFtySwzQI9pIUMmxG29ot9l5gwRklsm91900pOqDWeHhN9DhqmJkUveY0sTsOm1Gtnov5HOjwRpnGqA3Y5MpvZdVNE/R0fZwTuoDYx4gjKX2gMh1/kUk3jjcOIRx/69anXcq/0RJalRAK0hgoxzVnoxoLBBfItzAgMBAAGjgYcwgYQwHQYDVR0OBBYEFNcYWbywxCWntH2ftU2ujwe0l+FaMB8GA1UdIwQYMBaAFNcYWbywxCWntH2ftU2ujwe0l+FaMA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIOKi5leGFtcGxlLnRlc3SHBMAAAgGHECABDbgAAAAAAAAAAAAAAAEwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBAQBNEfkQ37FZe/7AcUFspf1P0q9Aa2CL0WFPs73RwHfplNbasSLHEIEO5i1J1dL/y7D12zDHC+/SvnqFNOF/WV4SyYwX63DhMmeWdNO85mOldSpv1YoiaAUbGw/0va2Zhc0rkgC/8QKAdxcUQGJbwpsa4brGVM/Iku1HvPNODuZMFgMrqiSBBOA5cjy7V3JdCB+0VoJ4Bz2CMlNVJ5qwVosDyxRz5F1UmyiDz6JV6WTeq7f7teVArA86s4ftj2hQryWJUA2Q2yaR+pGtaI3vIx3tjwZMBE+oevW1S4MiaQfVOnqrUIY7mjf0Zr/6bDBRBl+XOSzL+xWm6ZKuNjV14IXv",
+            "out": {
+                "ok": true,
+                "verified": true
+            }
+        }
+    ]
+}

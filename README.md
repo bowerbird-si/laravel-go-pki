@@ -1,7 +1,7 @@
 # laravel-go-pki
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-pki/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-pki/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-pki) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-pki/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20204%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-pki/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-pki/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-pki) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-pki/) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20224%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Go port of [`spomky-labs/pki-framework`](https://github.com/Spomky-Labs/pki-framework): ASN.1 DER, PEM, X.509 certificates, CSRs, attribute certificates, and certification-path validation.
@@ -80,21 +80,23 @@ The same code is in [`example_test.go`](example_test.go); CI compiles it, and ru
 ## PHP parity
 
 <!-- kit:parity -->
-Follows [spomky-labs/pki-framework](https://github.com/Spomky-Labs/pki-framework) 1.6.4 (commit `7768557b0dfc`).
+Follows [spomky-labs/pki-framework](https://github.com/Spomky-Labs/pki-framework) 1.7.0 (commit `1b1f82dcc32c`).
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| full | 40 | 38 | 2 | 0 | 204 | 2026-12-16 |
+| full | 44 | 39 | 5 | 0 | 224 | 2026-12-30 |
 
 Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-pki/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
+- **`crypto.encrypted_pkcs8`** accepts bounded PBKDF2 inputs with AES-CBC or 3DES-CBC. Output uses AES-256-CBC.
+- **`crypto.ml_dsa`** uses the RFC 9881 seed form for signing and public key derivation.
+- **`crypto.pss`** verifies signatures with matching message and MGF1 hashes and a positive salt length. See [PHP 1.7 compatibility](docs/php-1-7.md).
 - **BER indefinite-length encodings (`asn1.indefinite_length`):** rejected (`0x80` returns `asn1.ErrDecode`) across all DER decoders as strict-DER security hardening.
 - **Explicit CSR extension allowlist (`x509.tbs_from_csr`):** `x509.TBSCertificateFromCSR` defaults to copying no untrusted extensions and rejects the 9 CA-privilege OIDs in `x509.ForbiddenCSRExtensions` with `x509.ErrForbiddenExtension`.
 - **Hardened validation preset:** `x509.HardenedPathValidationConfig()` (default in `laravelpki`) rejects SHA-1, RSA keys smaller than 2048 bits, and EC keys smaller than 224 bits; `x509.DefaultPathValidationConfig()` matches upstream PHP fixture defaults.
-- **No CRL parser or OCSP client:** matching `spomky-labs/pki-framework` 1.6.4, CRL distribution point extensions are parsed and encoded, while revocation checking remains the application's responsibility.
 
 ## Installation and configuration
 
@@ -111,7 +113,7 @@ See the [guide](https://oss.bowerbird.si/go-pki/docs/) for configuration options
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-41 tests · 204 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
+45 tests · 224 PHP fixtures · 7 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

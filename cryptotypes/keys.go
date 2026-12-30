@@ -1,10 +1,11 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package cryptotypes
 
 import (
 	"bytes"
 	"crypto"
+	"crypto/ecdh"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
@@ -14,6 +15,7 @@ import (
 	"fmt"
 	"math/big"
 
+	"github.com/cloudflare/circl/dh/x448"
 	"github.com/cloudflare/circl/sign/ed448"
 
 	"github.com/bowerbird-si/laravel-go-pki/asn1"
@@ -660,8 +662,31 @@ func unwrapRFC8410PrivateKey(raw []byte, wantLen int) ([]byte, error) {
 
 // PublicKeyInfo derives the matching SubjectPublicKeyInfo for p.
 func (p *PrivateKeyInfo) PublicKeyInfo() (*PublicKeyInfo, error) {
+	if _, ok := mlParams(p.algo.oid); ok {
+		return p.mlPublic()
+	}
 	if p.publicKey != nil {
 		return NewPublicKeyInfo(p.algo, p.publicKey)
+	}
+	switch p.algo.OID() {
+	case OIDX25519:
+		seed, err := unwrapRFC8410PrivateKey(p.keyData, 32)
+		if err != nil {
+			return nil, err
+		}
+		priv, err := ecdh.X25519().NewPrivateKey(seed)
+		if err != nil {
+			return nil, ErrInvalidKey
+		}
+		return NewPublicKeyInfo(p.algo, asn1.NewBitString(priv.PublicKey().Bytes(), 0))
+	case OIDX448:
+		seed, err := unwrapRFC8410PrivateKey(p.keyData, 56)
+		if err != nil {
+			return nil, err
+		}
+		var pub x448.Key
+		x448.KeyGen(&pub, (*x448.Key)(seed))
+		return NewPublicKeyInfo(p.algo, asn1.NewBitString(pub[:], 0))
 	}
 	if p.algo.OID() == OIDEd448 {
 		seed, err := p.Ed448PrivateKeySeed()
@@ -702,3 +727,9 @@ func CurveForOID(oid string) (elliptic.Curve, bool) {
 		return nil, false
 	}
 }
+
+// String omits private material. Use ToDER for explicit export.
+func (PrivateKeyInfo) String() string { return "[redacted private key]" }
+
+// GoString omits private material from Go syntax formatting.
+func (p PrivateKeyInfo) GoString() string { return p.String() }

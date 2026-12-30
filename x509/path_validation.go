@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package x509
 
@@ -74,6 +74,8 @@ var processedCertExtensions = []string{
 //
 // PHP equivalent: SpomkyLabs\Pki\X509\CertificationPath\PathValidation\PathValidationConfig.
 type PathValidationConfig struct {
+	anchorConstraints            *bool
+	constrainEmail, constrainCN  bool
 	dateTime                     time.Time
 	maxLength                    int
 	policySet                    []string
@@ -223,6 +225,7 @@ func (c *PathValidationConfig) LegacyV1IntermediatesTrusted() bool {
 //
 // PHP equivalent: SpomkyLabs\Pki\X509\CertificationPath\PathValidation\PathValidationResult.
 type PathValidationResult struct {
+	anchorPolicies        []PolicyInformation
 	certificates          []*Certificate
 	policies              []PolicyInformation
 	publicKeyInfo         *cryptotypes.PublicKeyInfo
@@ -449,7 +452,13 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		anchor = p.certs[0]
 	}
 
-	n := len(p.certs)
+	certs := p.certs
+	heads := anchor.Equals(certs[0])
+	constrain := cfg.anchorConstraints != nil && *cfg.anchorConstraints && (!heads || len(certs) > 1)
+	if cfg.anchorConstraints != nil && heads && len(certs) > 1 {
+		certs = certs[1:]
+	}
+	n := len(certs)
 	state := &validatorState{
 		pathLen:          n,
 		tree:             newInitialPolicyTree(),
@@ -471,8 +480,64 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		state.policyMapping = 0
 	}
 
+	policySet := cfg.PolicySet()
+	if constrain {
+		tbs := anchor.TBSCertificate()
+		exts := tbs.Extensions()
+		v := tbs.Validity()
+		if tbs.Subject().IsEmpty() || cfg.DateTime().Before(v.NotBefore.Value()) || cfg.DateTime().After(v.NotAfter.Value()) {
+			return nil, fmt.Errorf("%w: invalid trust anchor subject or validity", ErrPathValidation)
+		}
+		if err := checkCriticalExtensions(anchor, cfg.AdditionalCriticalExtensions()); err != nil {
+			return nil, err
+		}
+		if err := state.collectConstraints(exts); err != nil {
+			return nil, err
+		}
+		if bc, ok := exts.BasicConstraints(); ok {
+			if !bc.IsCA() {
+				return nil, ErrPathValidation
+			}
+			if bc.HasPathLen() {
+				state.maxPathLength = min(state.maxPathLength, bc.PathLen())
+			}
+		}
+		if ku, ok := exts.KeyUsage(); ok && !ku.IsKeyCertSign() {
+			return nil, ErrPathValidation
+		}
+		if pc, ok := exts.PolicyConstraints(); ok {
+			if pc.RequireExplicitPolicy() != nil {
+				state.explicitPolicy = 0
+			}
+			if pc.InhibitPolicyMapping() != nil {
+				state.policyMapping = 0
+			}
+		}
+		if _, ok := exts.InhibitAnyPolicy(); ok {
+			state.inhibitAnyPolicy = 0
+		}
+		if cp, ok := exts.CertificatePolicies(); ok {
+			var selected []string
+			anyPolicy := false
+			for _, policy := range cp.Policies() {
+				if policy.OID == OIDAnyPolicy {
+					anyPolicy = true
+					break
+				}
+				if len(policySet) == 0 || slices.Contains(policySet, OIDAnyPolicy) || slices.Contains(policySet, policy.OID) {
+					selected = append(selected, policy.OID)
+				}
+			}
+			if !anyPolicy {
+				if len(selected) == 0 {
+					return nil, ErrPathValidation
+				}
+				policySet = selected
+			}
+		}
+	}
 	ncComparisons := 0
-	for i, cert := range p.certs {
+	for i, cert := range certs {
 		depth := i + 1
 		isFinal := depth == n
 
@@ -512,7 +577,10 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 			return nil, fmt.Errorf("%w: name preparation failed: %v", ErrPathValidation, err)
 		}
 		if !(selfIssued && !isFinal) {
-			names := collectCertificateNames(cert)
+			names, err := collectCertificateNames(cert, cfg)
+			if err != nil {
+				return nil, err
+			}
 			if err := countNameConstraintWork(&ncComparisons, state.permittedSubtrees, state.excludedSubtrees, names); err != nil {
 				return nil, err
 			}
@@ -566,28 +634,8 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 			state.workingPublicKey = cert.TBSCertificate().SubjectPublicKeyInfo()
 			state.workingPublicAlg = state.workingPublicKey.AlgorithmIdentifier()
 			// (g) name constraints.
-			if nc, ok := exts.NameConstraints(); ok {
-				perm := nc.Permitted()
-				excl := nc.Excluded()
-				if len(perm) == 0 && len(excl) == 0 {
-					return nil, fmt.Errorf("%w: nameConstraints extension must not be empty", ErrPathValidation)
-				}
-				for _, st := range perm {
-					if err := assertSubtreeSupported(st); err != nil {
-						return nil, err
-					}
-				}
-				for _, st := range excl {
-					if err := assertSubtreeSupported(st); err != nil {
-						return nil, err
-					}
-				}
-				if len(perm) > 0 {
-					state.permittedSubtrees = append(state.permittedSubtrees, perm)
-				}
-				if len(excl) > 0 {
-					state.excludedSubtrees = append(state.excludedSubtrees, excl...)
-				}
+			if err := state.collectConstraints(exts); err != nil {
+				return nil, err
 			}
 			// (h) non-self-issued counters.
 			if !selfIssued {
@@ -650,7 +698,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 	}
 
 	// §6.1.5 wrap-up on leaf certificate.
-	leaf := p.certs[n-1]
+	leaf := certs[n-1]
 	if state.explicitPolicy > 0 {
 		state.explicitPolicy--
 	}
@@ -665,7 +713,7 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		return nil, err
 	}
 	if state.tree != nil {
-		kept, err := state.tree.calculateIntersection(n, cfg.PolicySet())
+		kept, err := state.tree.calculateIntersection(n, policySet)
 		if err != nil {
 			return nil, err
 		}
@@ -677,8 +725,8 @@ func (p *CertificationPath) Validate(cfg *PathValidationConfig, engine cryptotyp
 		return nil, fmt.Errorf("%w: no valid policies after wrap-up", ErrPathValidation)
 	}
 	return &PathValidationResult{
-		certificates:          slices.Clone(p.certs),
-		policies:              state.tree.policiesAtDepth(n),
+		certificates: slices.Clone(p.certs),
+		policies:     state.tree.policiesAtDepth(n), anchorPolicies: state.tree.anchorDomain(n),
 		publicKeyInfo:         state.workingPublicKey,
 		publicKeyAlgorithm:    state.workingPublicAlg,
 		explicitPolicyResults: state.explicitPolicy,
@@ -748,7 +796,7 @@ func checkCriticalExtensions(cert *Certificate, additional []string) error {
 	return nil
 }
 
-func collectCertificateNames(cert *Certificate) []*GeneralName {
+func collectCertificateNames(cert *Certificate, cfg *PathValidationConfig) ([]*GeneralName, error) {
 	var names []*GeneralName
 	sub := cert.TBSCertificate().Subject()
 	if !sub.IsEmpty() {
@@ -758,15 +806,28 @@ func collectCertificateNames(cert *Certificate) []*GeneralName {
 	}
 	if san, ok := cert.TBSCertificate().Extensions().SubjectAlternativeName(); ok {
 		names = append(names, san.Names().All()...)
-	} else {
-		// RFC 5280 §6.1.3(b): when SAN is absent, check emailAddress attributes in subject DN.
+	}
+	if cfg.constrainEmail || !cert.TBSCertificate().Extensions().Has(OIDExtSubjectAltName) {
 		for _, av := range sub.AllValuesOf("emailAddress") {
-			if rn, err := NewRFC822Name(av.String()); err == nil {
-				names = append(names, rn)
+			rn, err := NewRFC822Name(av.String())
+			if err != nil {
+				return nil, fmt.Errorf("%w: invalid subject email", ErrPathValidation)
+			}
+			names = append(names, rn)
+		}
+	}
+	if cfg.constrainCN {
+		for _, v := range sub.AllValuesOf("cn") {
+			if host := commonHost(v.String()); host != "" {
+				gn, err := NewDNSName(host)
+				if err != nil {
+					return nil, ErrPathValidation
+				}
+				names = append(names, gn)
 			}
 		}
 	}
-	return names
+	return names, nil
 }
 
 func countNameConstraintWork(total *int, permitted [][]GeneralSubtree, excluded []GeneralSubtree, names []*GeneralName) error {
@@ -844,6 +905,60 @@ func checkExcludedSubtrees(excluded []GeneralSubtree, names []*GeneralName) erro
 			if ok {
 				return fmt.Errorf("%w: name %q falls within an excluded subtree", ErrPathValidation, name.String())
 			}
+		}
+	}
+	return nil
+}
+
+// WithTrustAnchorConstraintsEnforced selects whether to process anchor constraints.
+// By default the anchor is processed only when included in the path.
+func (c *PathValidationConfig) WithTrustAnchorConstraintsEnforced(v bool) *PathValidationConfig {
+	n := c.clone()
+	n.anchorConstraints = &v
+	return n
+}
+
+// WithSubjectEmailAddressesConstrained includes subject email attributes even with a SAN. Off by default.
+func (c *PathValidationConfig) WithSubjectEmailAddressesConstrained(v bool) *PathValidationConfig {
+	n := c.clone()
+	n.constrainEmail = v
+	return n
+}
+
+// WithCommonNameHostsConstrained includes host-like common names in DNS constraints. Off by default.
+func (c *PathValidationConfig) WithCommonNameHostsConstrained(v bool) *PathValidationConfig {
+	n := c.clone()
+	n.constrainCN = v
+	return n
+}
+
+// UserConstrainedPolicies returns valid policies in the trust anchor domain.
+func (r *PathValidationResult) UserConstrainedPolicies() []PolicyInformation {
+	return slices.Clone(r.anchorPolicies)
+}
+
+func (state *validatorState) collectConstraints(exts *Extensions) error {
+	if nc, ok := exts.NameConstraints(); ok {
+		perm := nc.Permitted()
+		excl := nc.Excluded()
+		if len(perm) == 0 && len(excl) == 0 {
+			return fmt.Errorf("%w: nameConstraints extension must not be empty", ErrPathValidation)
+		}
+		for _, st := range perm {
+			if err := assertSubtreeSupported(st); err != nil {
+				return err
+			}
+		}
+		for _, st := range excl {
+			if err := assertSubtreeSupported(st); err != nil {
+				return err
+			}
+		}
+		if len(perm) > 0 {
+			state.permittedSubtrees = append(state.permittedSubtrees, perm)
+		}
+		if len(excl) > 0 {
+			state.excludedSubtrees = append(state.excludedSubtrees, excl...)
 		}
 	}
 	return nil

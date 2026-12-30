@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 package cryptotypes
 
@@ -53,12 +53,15 @@ func (c *StdlibCrypto) SupportsSignatureAlgorithm(algo *AlgorithmIdentifier) boo
 		return false
 	}
 	switch algo.OID() {
+	case OIDRSASSAPSSEncryption:
+		_, err := algo.PSSParameters()
+		return err == nil
 	case OIDMD5WithRSAEncryption, OIDSHA1WithRSAEncryption,
 		OIDSHA224WithRSAEncryption, OIDSHA256WithRSAEncryption,
 		OIDSHA384WithRSAEncryption, OIDSHA512WithRSAEncryption,
 		OIDECDSAWithSHA1, OIDECDSAWithSHA224, OIDECDSAWithSHA256,
 		OIDECDSAWithSHA384, OIDECDSAWithSHA512,
-		OIDEd25519, OIDEd448:
+		OIDEd25519, OIDEd448, OIDMLDSA44, OIDMLDSA65, OIDMLDSA87:
 		return true
 	default:
 		return false
@@ -74,6 +77,17 @@ func (c *StdlibCrypto) Sign(data []byte, privKey *PrivateKeyInfo, algo *Algorith
 	}
 	if !algo.SupportsKeyAlgorithm(privKey.AlgorithmIdentifier()) {
 		return nil, fmt.Errorf("%w: %s with %s", ErrAlgorithmKeyMismatch, algo.Name(), privKey.AlgorithmIdentifier().Name())
+	}
+	if _, ok := mlParams(algo.OID()); ok {
+		k, err := privKey.mlKey()
+		if err != nil {
+			return nil, err
+		}
+		raw, err := k.Sign(nil, data, nil)
+		if err != nil {
+			return nil, err
+		}
+		return SignatureFromData(raw, algo)
 	}
 	if algo.OID() == OIDEd448 {
 		seed, err := privKey.Ed448PrivateKeySeed()
@@ -141,7 +155,12 @@ func (c *StdlibCrypto) Verify(data []byte, sig *Signature, pubKey *PublicKeyInfo
 	if !algo.SupportsKeyAlgorithm(pubKey.AlgorithmIdentifier()) {
 		return false, fmt.Errorf("%w: %s with %s", ErrAlgorithmKeyMismatch, algo.Name(), pubKey.AlgorithmIdentifier().Name())
 	}
+	if _, ok := mlParams(algo.OID()); ok {
+		return verifyML(data, sig, pubKey)
+	}
 	switch algo.OID() {
+	case OIDRSASSAPSSEncryption:
+		return verifyPSS(data, sig, pubKey, algo)
 	case OIDEd25519:
 		ek, err := pubKey.Ed25519PublicKey()
 		if err != nil {

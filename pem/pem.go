@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package pem implements RFC 7468 textual encoding and decoding (PEM) for
 // cryptographic structures.
@@ -78,8 +78,9 @@ func (l Limits) normalized() Limits {
 //
 // PHP equivalent: SpomkyLabs\Pki\CryptoEncoding\PEM.
 type PEM struct {
-	typ  string
-	data []byte
+	headers [][2]string
+	typ     string
+	data    []byte
 }
 
 // New creates a new PEM block with the given label and payload bytes.
@@ -120,11 +121,22 @@ func (p *PEM) Equal(other *PEM) bool {
 	return p.typ == other.typ && bytes.Equal(p.data, other.data)
 }
 
-// String encodes the PEM block with 64-character base64 line wrapping and no
+// String redacts private keys. Use Encode for explicit export.
+func (p PEM) String() string {
+	if strings.Contains(p.typ, "PRIVATE KEY") {
+		return "[redacted private key]"
+	}
+	return p.Encode()
+}
+
+// GoString omits key bytes from Go syntax formatting.
+func (p PEM) GoString() string { return p.String() }
+
+// Encode encodes the PEM block with 64-character base64 line wrapping and no
 // trailing newline after the footer, matching PHP's PEM::string().
 //
 // PHP equivalent: PEM::string() / PEM::__toString().
-func (p *PEM) String() string {
+func (p *PEM) Encode() string {
 	if p == nil {
 		return ""
 	}
@@ -134,6 +146,12 @@ func (p *PEM) String() string {
 	b.WriteString("-----BEGIN ")
 	b.WriteString(p.typ)
 	b.WriteString("-----\n")
+	for _, h := range p.headers {
+		b.WriteString(h[0] + ": " + h[1] + "\n")
+	}
+	if len(p.headers) > 0 {
+		b.WriteByte('\n')
+	}
 	for i := 0; i < len(b64); i += 64 {
 		end := min(i+64, len(b64))
 		b.WriteString(b64[i:end])
@@ -164,11 +182,15 @@ func FromStringWithLimits(str string, limits Limits) (*PEM, error) {
 	if !ok {
 		return nil, ErrInvalidPEM
 	}
+	headers, payload, err := splitHeaders(payload)
+	if err != nil {
+		return nil, err
+	}
 	data, err := decodePayload(payload)
 	if err != nil {
 		return nil, err
 	}
-	return &PEM{typ: label, data: data}, nil
+	return &PEM{typ: label, data: data, headers: headers}, nil
 }
 
 // FromFile reads filename and decodes the first PEM block using [DefaultLimits].
@@ -230,11 +252,15 @@ func BundleFromStringWithLimits(str string, limits Limits) (*Bundle, error) {
 		if len(pems) >= lim.MaxBlocks {
 			return nil, fmt.Errorf("%w: %d", ErrBlockLimit, lim.MaxBlocks)
 		}
+		headers, payload, err := splitHeaders(payload)
+		if err != nil {
+			return nil, err
+		}
 		data, err := decodePayload(payload)
 		if err != nil {
 			return nil, err
 		}
-		pems = append(pems, &PEM{typ: label, data: data})
+		pems = append(pems, &PEM{typ: label, data: data, headers: headers})
 		pos = next
 	}
 	if len(pems) == 0 {
@@ -318,13 +344,24 @@ func (b *Bundle) Len() int {
 // String encodes all PEM blocks joined by a single newline.
 //
 // PHP equivalent: PEMBundle::string() / PEMBundle::__toString().
-func (b *Bundle) String() string {
+func (b Bundle) GoString() string { return b.String() }
+
+// String formats the bundle with private key data omitted.
+func (b Bundle) String() string { return b.render(false) }
+
+// Encode explicitly exports every block including private keys.
+func (b *Bundle) Encode() string { return b.render(true) }
+func (b *Bundle) render(export bool) string {
 	if b == nil || len(b.pems) == 0 {
 		return ""
 	}
 	parts := make([]string, len(b.pems))
 	for i, p := range b.pems {
-		parts[i] = p.String()
+		if export {
+			parts[i] = p.Encode()
+		} else {
+			parts[i] = p.String()
+		}
 	}
 	return strings.Join(parts, "\n")
 }
@@ -396,6 +433,9 @@ func scanNextBlock(s string, from int) (label, payload string, next int, ok bool
 		}
 		// Consume maximal run of allowed payload bytes.
 		k := payloadStart
+		if _, rest, err := splitHeaders(s[k:]); err == nil {
+			k = n - len(rest)
+		}
 		for k < n && isPayloadChar(s[k]) {
 			k++
 		}
@@ -455,4 +495,75 @@ func decodePayload(payload string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %v", ErrDecodeBase64, err)
 	}
 	return decoded, nil
+}
+
+// Headers returns a copy of the RFC 1421 encapsulation fields (PEM::headers).
+func (p *PEM) Headers() map[string]string {
+	out := make(map[string]string)
+	for _, h := range p.headers {
+		out[h[0]] = h[1]
+	}
+	return out
+}
+
+// Header looks up a case-sensitive PEM field.
+func (p *PEM) Header(name string) (string, bool) {
+	for _, h := range p.headers {
+		if h[0] == name {
+			return h[1], true
+		}
+	}
+	return "", false
+}
+
+// IsEncrypted reports traditional OpenSSL PEM encryption. PKCS#8 has its own label.
+func (p *PEM) IsEncrypted() bool {
+	if p == nil {
+		return false
+	}
+	v, _ := p.Header("Proc-Type")
+	a, b, ok := strings.Cut(v, ",")
+	return ok && strings.TrimSpace(a) == "4" && strings.TrimSpace(b) == "ENCRYPTED"
+}
+
+func splitHeaders(payload string) ([][2]string, string, error) {
+	rest := strings.TrimLeft(payload, "\r\n")
+	var fields [][2]string
+	seen := map[string]bool{}
+	for {
+		i := strings.IndexAny(rest, "\r\n")
+		if i == 0 && len(fields) > 0 {
+			return fields, rest, nil
+		}
+		if i < 1 {
+			break
+		}
+		name, value, ok := strings.Cut(rest[:i], ":")
+		if !ok {
+			break
+		}
+		if name == "" || !isLabelFirst(name[0]) || seen[name] {
+			return nil, "", ErrInvalidPEM
+		}
+		for j := range len(name) {
+			if !isLabelFirst(name[j]) && name[j] != '-' {
+				return nil, "", ErrInvalidPEM
+			}
+		}
+		for j := range len(value) {
+			if value[j] != 9 && (value[j] < 32 || value[j] > 126) {
+				return nil, "", ErrInvalidPEM
+			}
+		}
+		seen[name] = true
+		fields = append(fields, [2]string{name, strings.Trim(value, " \t")})
+		if strings.HasPrefix(rest[i:], "\r\n") {
+			i++
+		}
+		rest = rest[i+1:]
+	}
+	if len(fields) != 0 {
+		return nil, "", ErrInvalidPEM
+	}
+	return nil, payload, nil
 }

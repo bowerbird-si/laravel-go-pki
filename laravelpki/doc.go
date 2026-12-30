@@ -1,4 +1,4 @@
-// Ported from spomky-labs/pki-framework 1.6.4 (MIT).
+// Ported from spomky-labs/pki-framework 1.7.0 (MIT).
 
 // Package laravelpki integrates github.com/bowerbird-si/laravel-go-pki into a
 // Laravel for Go v0.7.0 application.

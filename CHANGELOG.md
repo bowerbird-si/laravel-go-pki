@@ -10,6 +10,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
+- Read encrypted PKCS#8 keys, write AES-256 envelopes, sign with ML-DSA seed keys, verify RSA-PSS signatures and match certificate host names.
+
 - Encode and decode ASN.1 DER, PEM, keys and X.501 names.
 - Issue and verify X.509 certificates, signing requests and attribute certificates.
 - Validate certificate paths with explicit trust anchors.
